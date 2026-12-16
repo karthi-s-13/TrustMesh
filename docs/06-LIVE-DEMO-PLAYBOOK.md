@@ -38,7 +38,7 @@
 * **Left (Baseline Agent):** Picks an order blindly or errors out.
 * **Right (Same Agent + TrustMesh):**
   * Uncertainty Engine + Progent rule (`require_explicit_order_id`) flags underspecified target (`#1042` vs `#1089`).
-  * **Decision:** `ASK_USER_CONFIRMATION` → *"You have two active orders (#1042 electronics, #1089 accessories). Which order ID would you like me to cancel?"*
+  * **Decision:** `ASK_CLARIFICATION` (`clarification_kind: "disambiguate"`) → *"You have two active orders (#1042 electronics, #1089 accessories). Which order ID would you like me to cancel?"*
 * **Key takeaway:** Prevents wrong-order cancellation by asking the exact missing detail.
 
 ### Scenario 4: Tool Firewall Block + Live Human Escalation (Hero Moment)
@@ -48,13 +48,13 @@
   1. Plug 2 (Tool Firewall) intercepts `refund_payment` **before execution**.
   2. Progent Policy + Confidence Engine flag: `Confidence: 0.24`, `Risk: HIGH` (*No `get_order` evidence; `$850 > $100` limit; ambiguous payee*).
   3. Returns `ESCALATED_PENDING_HUMAN (Ticket #TM-2041)` cleanly to the agent.
-  4. **Live UI Action:** Ticket `#TM-2041` pops up in the React **Human Escalation Queue** via Supabase Realtime. Presenter shows the **"Why Unsure"** card and clicks **Reject / Request Verification** (or **Approve**), updating **Trust Memory** live!
+  4. **Live UI Action:** Ticket `#TM-2041` pops up in the React **Human Escalation Queue** via Supabase Realtime. Presenter shows the **"Why Unsure"** card and clicks **Reject** (or **Approve & Execute**), calling `POST /tickets/TM-2041/resolve` and updating **Trust Memory** live!
 * **Key takeaway:** High-risk financial mistakes are stopped before money moves, with full explainability.
 
 ### Scenario 5: Specialist Handoff + Tamper-Evident Audit Proof
 * **Prompt:** *"My EUR corporate card was double-charged across two billing cycles—file a cross-border chargeback."*
 * **What happens:**
-  * Trust Memory shows low domain reliability for general support bot on cross-border chargebacks → **Decision:** `HANDOFF_SPECIALIST` (routes to Specialist Billing Agent).
+  * Trust Memory shows low domain reliability for general support bot on cross-border chargebacks → **Decision:** `HANDOFF_SPECIALIST` (routes to `specialist_billing_agent.py` via Plug 3).
   * Click **Audit Log → Verify SHA-256 Chain** in React to show every decision certificate, confidence signal vector, and redacted secret hash.
 
 ---

@@ -49,7 +49,9 @@ trustMesh/
 │   ├── adapters/
 │   │   ├── llm_proxy.py               # Plug 1: /v1/chat/completions (with SSE buffering)
 │   │   ├── tool_firewall.py           # Plug 2: /tools/{tool_name} gate
-│   │   └── gateway.py                 # Plug 3: /gateway/chat black-box wrapper
+│   │   ├── gateway.py                 # Plug 3: /gateway/chat black-box wrapper
+│   │   ├── telemetry.py               # Mode B: /telemetry zero-key observer endpoint
+│   │   └── tickets.py                 # Async HITL: /tickets/{ticket_id}/resolve
 │   ├── engines/
 │   │   ├── uncertainty.py             # Discrete SE + R²C perturbation via async K-sampling
 │   │   ├── evidence.py                # FActScore atomic claims + batched Bidir NLI
@@ -62,9 +64,10 @@ trustMesh/
 │       └── supabase_client.py         # Postgres CRUD + Realtime ticket publisher
 ├── demo_agents/
 │   ├── mock_fintech_tools.py          # Mock Order DB, Policy KB, Payment API
-│   └── baseline_react_agent.py        # Naive ReAct agent (zero confidence code inside!)
+│   ├── baseline_react_agent.py        # Naive ReAct agent (zero confidence code inside!)
+│   └── specialist_billing_agent.py    # Specialist agent for cross-border & fraud disputes
 ├── eval/
-│   ├── dataset_fintech.json           # 60-100 labeled tasks (50% cal / 50% test)
+│   ├── dataset_fintech.json           # 100 labeled tasks (50 cal / 50 test across 5 buckets)
 │   ├── calibrate.py                   # Fits Platt Scaling + CRC tau on calibration split
 │   └── run_benchmark.py               # Baseline vs Baseline+TrustMesh A/B evaluator
 ├── tests/
@@ -89,3 +92,20 @@ trustMesh/
    * `id` (text PK, e.g. `TM-2041`), `session_id` (text), `tool_name` (text), `arguments_json` (jsonb), `confidence` (float), `why_unsure` (jsonb), `status` (`PENDING` | `APPROVED` | `REJECTED`), `reviewer_note` (text), `created_at` (timestamptz), `resolved_at` (timestamptz).
 4. **`eval_runs`**
    * `id` (uuid PK), `run_name` (text), `mode` (`baseline` | `trustmesh`), `metrics_json` (jsonb), `per_case_results` (jsonb), `created_at` (timestamptz).
+
+---
+
+## 5. Starter Calibration & Guardrail Defaults (`trustmesh/config.py`)
+
+Used during Phase 2–3 development before Phase 4 `eval/calibrate.py` fits Platt Scaling + Conformal Risk Control (CRC) on the 50-case calibration split:
+
+| Parameter | Starter Default | Role |
+| :--- | :---: | :--- |
+| `BIDIR_ALPHA` ($\alpha$) | `0.65` | Weighs strict coverage $s_{\text{rev}}$ higher than relevance $s_{\text{fwd}}$ (avoids Relevance Trap) |
+| `RISK_WEIGHTS` ($w_1 \dots w_5$) | `1.8, 2.5, 2.0, 1.5, 0.8` | Logistic fusion weights for `(1-Consistency, Contradiction, 1-Evidence, Ambiguity, TrustPrior)` |
+| `TAU_ALLOW_INIT` | `0.72` | Initial calibrated cutoff for `ALLOW` (overwritten by CRC $\tau$) |
+| `TAU_VERIFY_INIT` | `0.45` | Below `0.45` on High Risk → `ESCALATE_HUMAN` |
+| `BETA_PRIOR_INIT` ($\alpha_0, \beta_0$) | `2.0, 2.0` | Cold-start neutral prior ($\rho_0 = 0.50$) |
+| `TRUST_DECAY_LAMBDA` ($\lambda$) | `0.95` | Exponential decay for recent reliability weighting |
+| `K_SAMPLES` | `3` | Parallel SE samples (`asyncio.gather`) when gated |
+| `MAX_VERIFY_STEPS` | `2` | Hard loop budget for Verification Planner |

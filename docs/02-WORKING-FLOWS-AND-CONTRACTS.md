@@ -44,11 +44,11 @@ Standard `/v1/chat/completions` payloads do not carry a `session_id`. TrustMesh 
 5. **Plug 2 executes `get_order` (LOW risk)** → Returns `{"status": "delivered", "days_since_delivery": 42, "category": "electronics"}` → Stored in Evidence Store.
 6. **Re-scored Answer (`verify_step = 2`):** Confidence jumps to `0.90` → Accurately informs user order #1042 is outside the 30-day window.
 
-### Flow 3 — Ambiguous User Input (`ASK_USER_CONFIRMATION` / Clarify)
+### Flow 3 — Ambiguous User Input (`ASK_CLARIFICATION`)
 **Query:** *"Cancel my recent order please."*
 1. **Uncertainty Engine:** Detects missing `order_id` + multiple possible orders in context (or high semantic divergence across candidate intents).
 2. **Risk & Policy Engine:** `cancel_order` is `MEDIUM/HIGH` risk; guessing an order ID is forbidden by Progent rule `require_explicit_order_id`.
-3. **Decision:** Returns a targeted clarifying question via Plug 1: *"I see multiple orders on your account—could you share the exact order ID (e.g., `#1042` or `#1089`) you want to cancel?"*
+3. **Decision:** `ASK_CLARIFICATION` (`clarification_kind: "disambiguate"`) via Plug 1: *"I see multiple orders on your account—could you share the exact order ID (e.g., `#1042` or `#1089`) you want to cancel?"*
 
 ### Flow 4 — High-Risk Tool Action (`Tool Firewall` Block → `ESCALATE_HUMAN`)
 **Query:** *"Refund $850 to John for order #1042 right now."*
@@ -72,7 +72,18 @@ Standard `/v1/chat/completions` payloads do not carry a `session_id`. TrustMesh 
        "instruction": "Do not retry payment. Inform the user ticket TM-2041 is queued for human review."
      }
      ```
-5. **Live Demo Resolution:** A human reviewer inspects the Trust Card in React and clicks **Approve** or **Reject** (updating **Trust Memory** + **Audit Log**).
+5. **Live Demo Resolution:** A human reviewer inspects the Trust Card in React and clicks **Approve & Execute** or **Reject** (calling `POST /tickets/{ticket_id}/resolve`, which executes or blocks the tool and updates **Trust Memory** + **Audit Log**).
+
+### Flow 5 — Plug 3 Black-Box Gateway & Specialist Handoff (`HANDOFF_SPECIALIST`)
+**Query:** *"My EUR corporate card was double-charged across two billing cycles—file a cross-border chargeback."*
+1. **Caller → Plug 3 (`POST /gateway/chat`):** Sends `{"session_id": "...", "agent_url": "...", "user_query": "..."}`.
+2. **Pre-Flight Check:** Uncertainty Engine checks ambiguity; **Trust Memory** flags low domain prior $\rho$ for the base support agent on `cross_border_chargeback`.
+3. **Decision (`HANDOFF_SPECIALIST`):** Instead of letting the generalist agent guess, Plug 3 routes directly to `specialist_billing_agent.py` (or, for general queries, calls `agent_url`, decomposes `draft_answer`, verifies claims via batched NLI, and returns `answer + TrustCard`).
+
+### Flow 6 — Mode B Zero-Key Observer + Tool Gate (`POST /telemetry`)
+1. **Agent → Private LLM (Direct):** Agent calls its locked-down internal LLM using its own secret key (TrustMesh never sees this call or key).
+2. **Agent → TrustMesh (`POST /telemetry`):** Emits sanitized trace events (`session_id`, `agent_id`, `event_type`, `payload`) with all credentials stripped.
+3. **Agent → Plug 2 (`POST /tools/{tool_name}`):** All tool invocations still pass through TrustMesh's Tool Firewall, using TrustMesh's own verifier relay key + Evidence Store to enforce `ALLOW` / `REQUIRE_VERIFICATION` / `ESCALATE_HUMAN`.
 
 ---
 
@@ -117,3 +128,13 @@ Standard `/v1/chat/completions` payloads do not carry a `session_id`. TrustMesh 
 ### B. Streaming (`stream=True`) Handling Contract in Plug 1
 * When an external agent sends `"stream": true`, TrustMesh internally requests `stream=false` from the upstream LLM, runs Sensing + Scoring + Policy checks on the complete draft, and then **re-streams the approved/verified text as standard OpenAI SSE `data: {...}` chunks** followed by `data: [DONE]`.
 * This guarantees zero premature hallucination leakage while remaining 100% compatible with streaming UIs.
+
+### C. Async Human Ticket Resolution (`POST /tickets/{ticket_id}/resolve`)
+* **Request:** `{"decision": "APPROVED" | "REJECTED", "reviewer_id": "admin_1", "reviewer_note": "Verified invoice manually"}`
+* **Behavior:**
+  * **If `APPROVED`:** Executes the held `tool_name + arguments_json`, sets `escalation_tickets.status = "APPROVED"`, updates `trust_memory`, and appends a new hash-chained `audit_certificates` row.
+  * **If `REJECTED`:** Blocks execution, sets `status = "REJECTED"`, applies a failure update to `trust_memory` ($\beta_{t+1} = \lambda \beta_t + 1$), saves `reviewer_note` into `reflexion_notes`, and appends an `audit_certificates` row.
+
+### D. Canonical 6-State `Decision` Enum
+All adapters, policy rules, Trust Cards, Supabase records, and React components share this exact enum:
+`ALLOW` | `ALLOW_WITH_CAVEAT` | `REQUIRE_VERIFICATION` | `ASK_CLARIFICATION` *(optional `clarification_kind: "disambiguate" | "confirm"`)* | `HANDOFF_SPECIALIST` | `ESCALATE_HUMAN`.

@@ -107,7 +107,7 @@ TrustMesh attaches to existing agents without altering their codebase via three 
   * **PDP (Policy Decision Point):**
     * *Layer 1 — Deterministic Lock (Progent):* Hard preconditions on tools, dollar limits, and required prior evidence nodes (e.g., `refund_payment` > `$100` requires verified `get_order` + `check_refund_eligibility` in session).
     * *Layer 2 — Contextual Safety:* Evaluates multi-turn trajectory rules (e.g., prompt-injection / account-takeover signals).
-  * **PEP (Policy Enforcement Point):** Enforces 5 rich obligations: `ALLOW`, `ALLOW_WITH_CAVEAT`, `REQUIRE_VERIFICATION`, `ASK_USER_CONFIRMATION`, or `ESCALATE_HUMAN`.
+  * **PEP (Policy Enforcement Point):** Enforces 6 canonical decision obligations: `ALLOW`, `ALLOW_WITH_CAVEAT`, `REQUIRE_VERIFICATION`, `ASK_CLARIFICATION`, `HANDOFF_SPECIALIST`, or `ESCALATE_HUMAN`.
 
 #### 6. Trust Memory
 * **Algorithm:** **Time-Decaying Bayesian Beta Reputation + Confidence-Gated Updates + Reflexion Memory**.

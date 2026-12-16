@@ -60,7 +60,7 @@ trustMesh/
 ├── trustmesh/             # FastAPI Trust Plane (adapters, engines, relay, audit)
 ├── policies/              # Progent deterministic DSL + contextual rules (YAML/JSON)
 ├── demo_agents/           # Unmodified baseline FinTech/E-Commerce agents + mock tools
-├── eval/                  # 50/50 Calibration & Evaluation dataset + A/B benchmark scripts
+├── eval/                  # 100-case (50 Cal / 50 Test) dataset & A/B benchmark scripts
 ├── tests/                 # Automated unit & integration tests
 └── dashboard/             # React live UI (Trust Cards + Supabase Realtime Escalation Queue)
 ```

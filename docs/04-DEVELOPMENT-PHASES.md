@@ -11,6 +11,7 @@ This roadmap breaks the build into **5 incremental phases** so the system works 
   * **Gemini + Groq Relay Router** (`router.py`) with `n=1` enforcement, `logprobs` stripping, and `429` failover.
   * **Plug 1 (`/v1/chat/completions`)** with `stream=True` buffering and session correlation.
   * **Plug 2 (`/tools/{name}`)** wrapping mock FinTech tools (`get_order`, `search_policy`, `refund_payment`, `cancel_order`, `issue_credit`).
+  * **Mode B Observer (`/telemetry`) & Ticket Resolver (`/tickets/{id}/resolve`)** wired to Supabase.
   * **Audit Engine v1:** Canonical JSON + SHA-256 hash chain persisted to Supabase.
 * **Definition of Done:** Baseline ReAct agent answers a query and runs `get_order` via `OPENAI_BASE_URL=http://localhost:8080/v1` with **0 lines changed in the agent**.
 
@@ -21,7 +22,7 @@ This roadmap breaks the build into **5 incremental phases** so the system works 
 * **Deliverables:**
   * **Uncertainty Engine:** Async parallel $K=3$ sampling + batched API semantic clustering + Discrete Shannon Entropy $H[C \mid x]$ + input ambiguity detector.
   * **Evidence Analyzer:** Atomic claim extraction + **1-call batched Bidirectional NLI** ($s_{\text{fwd}}, s_{\text{rev}}$, contradiction) against session tool outputs.
-  * **Confidence Engine v1:** Logistic risk fusion $R_t \rightarrow c_t^{\text{raw}}$ + human-readable `why_unsure[]` array.
+  * **Confidence Engine v1:** Logistic risk fusion $R_t \rightarrow c_t^{\text{raw}}$ (using `config.py` starter defaults) + human-readable `why_unsure[]` array.
 * **Definition of Done:** Every request emits a populated `TrustCard` showing distinct scores for consistency, evidence grounding, contradiction, and ambiguity.
 
 ---
@@ -31,17 +32,17 @@ This roadmap breaks the build into **5 incremental phases** so the system works 
 * **Deliverables:**
   * **Risk & Policy Engine (`fintech_policies.yaml`):** Progent deterministic preconditions (e.g., `$100` refund cap without verified `get_order`) + contextual injection/safety checks.
   * **Verification Planner:** CRAG tri-state gating + Factored CoVe + forced read-only tool verification (`max_verify_steps <= 2`).
-  * **Async Human Escalation:** Creates `PENDING` ticket in Supabase `escalation_tickets` and returns `ESCALATED_PENDING_HUMAN` immediately to avoid agent timeouts.
-  * **Specialist Handoff Route:** Routes multi-currency / fraud disputes to a mock Specialist Agent via Plug 3 / router.
+  * **Async Human Escalation:** Creates `PENDING` ticket in Supabase `escalation_tickets`, returns `ESCALATED_PENDING_HUMAN` immediately, and executes/rejects via `POST /tickets/{id}/resolve`.
+  * **Specialist Handoff Route:** Routes cross-border/fraud disputes to `specialist_billing_agent.py` via Plug 3 / router.
   * **Trust Memory:** Time-decaying `Beta(alpha, beta)` priors in Supabase + Reflexion notes on human overrides.
-* **Definition of Done:** All 5 routing outcomes (`ALLOW`, `REQUIRE_VERIFICATION`, `ASK_CLARIFICATION`, `HANDOFF_SPECIALIST`, `ESCALATE_HUMAN`) execute automatically.
+* **Definition of Done:** All 6 canonical routing outcomes (`ALLOW`, `ALLOW_WITH_CAVEAT`, `REQUIRE_VERIFICATION`, `ASK_CLARIFICATION`, `HANDOFF_SPECIALIST`, `ESCALATE_HUMAN`) execute automatically.
 
 ---
 
 ## Phase 4: Calibration & Benchmark Evaluation (Deliverable 4)
 **Goal:** Calibrate confidence scores statistically and prove improvement over a traditional agent.
 * **Deliverables:**
-  * Curate `eval/dataset_fintech.json` (60–100 cases across 4 categories) split **50% Calibration / 50% Held-Out Test**.
+  * Curate `eval/dataset_fintech.json` (100 cases across 5 buckets) split **50% Calibration (50 cases) / 50% Held-Out Test (50 cases)**.
   * Run `calibrate.py` to fit **Platt Scaling** + **Conformal Risk Control (CRC)** threshold $\tau$ and record ECE.
   * Run `run_benchmark.py` comparing **Traditional Agent (Direct)** vs. **Traditional Agent + TrustMesh**.
   * Store metrics & per-case outcomes in Supabase `eval_runs`.
