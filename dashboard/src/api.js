@@ -1,37 +1,45 @@
-const API_BASE = import.meta.env.VITE_API_BASE || '/api';
+const API_BASE = import.meta.env.VITE_TRUSTMESH_URL || "http://127.0.0.1:8080";
 
 async function request(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
     ...options,
   });
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`HTTP ${res.status}: ${text}`);
+    throw new Error(text || res.statusText);
   }
   return res.json();
 }
 
 export const api = {
-  getHealth: () => request('/health'),
-  compareAgents: (query, mode = 'live') =>
-    request('/demo/compare', {
-      method: 'POST',
-      body: JSON.stringify({ query, mode }),
+  base: API_BASE,
+  getHealth: () => request("/health"),
+  evaluate: (body) =>
+    request("/v1/evaluate", { method: "POST", body: JSON.stringify(body) }),
+  getTrustCard: (id) => request(`/v1/trust-cards/${id}`),
+  listTickets: (status) =>
+    request(
+      status
+        ? `/v1/tickets?status=${encodeURIComponent(status)}`
+        : "/v1/tickets",
+    ),
+  resolveTicket: (id, body) =>
+    request(`/v1/tickets/${id}/resolve`, {
+      method: "POST",
+      body: JSON.stringify(body),
     }),
-  resetDemo: () => request('/demo/reset', { method: 'POST' }),
-  listTickets: () => request('/tickets'),
-  resolveTicket: (ticketId, decision, reviewerNote = '') =>
-    request(`/tickets/${ticketId}/resolve`, {
-      method: 'POST',
-      body: JSON.stringify({
-        decision,
-        reviewer_id: 'demo_reviewer',
-        reviewer_note: reviewerNote,
-      }),
+  executeAction: (body) =>
+    request("/v1/actions/execute", {
+      method: "POST",
+      body: JSON.stringify(body),
     }),
-  getAuditLogs: () => request('/audit'),
-  verifyAuditChain: () => request('/audit/verify'),
-  getEvalResults: () => request('/eval/results'),
-  getTrustMemory: () => request('/trust-memory'),
+  getAuditLogs: () => request("/v1/audit"),
+  verifyAuditChain: async () => {
+    const data = await request("/v1/audit");
+    return data.chain || data;
+  },
+  getTrustMemory: () => request("/v1/trust-memory"),
+  getEvalResults: () => request("/v1/eval-runs"),
+  getAdminOverview: () => request("/v1/admin/overview"),
 };
