@@ -70,6 +70,7 @@ class TrustMeshStore:
             self._pg_conninfo,
             row_factory=dict_row,
             prepare_threshold=None,
+            connect_timeout=8,
         )
 
     # ------------------------------------------------------------------
@@ -125,7 +126,7 @@ class TrustMeshStore:
         )
 
     def register_tool_calls(self, session_id: str, tool_call_ids: List[str]) -> None:
-        """Bind OpenAI tool_call_ids emitted in Plug 1 to this session for Plug 2 lookup."""
+        """Bind tool_call_ids to a session for later evidence correlation."""
         for call_id in tool_call_ids:
             if call_id:
                 self._tool_call_to_session[call_id] = session_id
