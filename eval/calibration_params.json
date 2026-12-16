@@ -1,0 +1,12 @@
+{
+  "method_name": "platt_crc_v1",
+  "calibration_samples": 50,
+  "platt_coef": 2.7768,
+  "platt_intercept": -2.4182,
+  "tau_allow": 0.5,
+  "tau_verify": 0.45,
+  "crc_alpha": 0.1,
+  "crc_risk_at_tau": 0.0196,
+  "pre_calibration_ece": 0.2696,
+  "post_calibration_ece": 0.0395
+}

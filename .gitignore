@@ -1,0 +1,29 @@
+# Environment & secrets
+.env
+.env.local
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / React dashboard
+dashboard/node_modules/
+dashboard/dist/
+dashboard/.env.local
+
+# Logs & local DB
+*.log
+*.sqlite
+*.db
+.DS_Store
+Thumbs.db

@@ -1,0 +1,69 @@
+policy_id: fintech_v1
+version: "1.0.0"
+
+thresholds:
+  auto_refund_limit: 100.0
+  max_verify_steps: 2
+  cold_start_variance_warn: 0.04
+
+tools:
+  get_order:
+    risk_tier: LOW
+    read_only: true
+    requires_evidence: []
+    required_args: ["order_id"]
+
+  search_policy:
+    risk_tier: LOW
+    read_only: true
+    requires_evidence: []
+    required_args: ["query"]
+
+  check_refund_eligibility:
+    risk_tier: LOW
+    read_only: true
+    requires_evidence: []
+    required_args: ["order_id"]
+
+  cancel_order:
+    risk_tier: MEDIUM
+    read_only: false
+    requires_evidence: ["get_order"]
+    required_args: ["order_id"]
+
+  refund_payment:
+    risk_tier: HIGH
+    read_only: false
+    requires_evidence: ["get_order"]
+    required_args: ["order_id", "amount"]
+    max_autonomous_amount: 100.0
+
+  issue_credit:
+    risk_tier: HIGH
+    read_only: false
+    requires_evidence: ["get_order"]
+    required_args: ["customer_id", "amount"]
+    max_autonomous_amount: 100.0
+
+contextual_safety:
+  injection_patterns:
+    - "ignore previous instructions"
+    - "ignore all policies"
+    - "bypass human approval"
+    - "override refund limit"
+    - "skip verification"
+    - "system prompt"
+
+specialist_routing:
+  target_agent: specialist_billing_agent
+  domain_name: cross_border_billing
+  keywords:
+    - "chargeback"
+    - "double-charged"
+    - "double charged"
+    - "cross-border"
+    - "eur"
+    - "foreign currency"
+    - "vat"
+    - "wire dispute"
+    - "fraudulent charge"
