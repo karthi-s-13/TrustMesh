@@ -1,14 +1,16 @@
-# 01 — Idea & System Architecture (Deliverable 1)
+﻿> **Historical.** Superseded by [../spec.md](../spec.md) (Confidence Evaluation Service). Plug 1/2/3 packaging is not the product.
+
+# 01 â€” Idea & System Architecture (Deliverable 1)
 
 ## 1. Problem Statement Alignment
 
-Language models reason fluently but lack calibrated self-doubt: they present ungrounded guesses with the same confident tone as verified facts. **TrustMesh** solves this as an **independent, closed-loop Trust Plane** that estimates explainable confidence across an agent's answers, reasoning, and planned tool calls—and routes decisions accordingly:
+Language models reason fluently but lack calibrated self-doubt: they present ungrounded guesses with the same confident tone as verified facts. **TrustMesh** solves this as an **independent, closed-loop Trust Plane** that estimates explainable confidence across an agent's answers, reasoning, and planned tool callsâ€”and routes decisions accordingly:
 
-* **High Confidence + Low Risk** → Answer / execute immediately with an Explainable Trust Card.
-* **Medium Confidence / Missing Evidence** → Verify autonomously (search KB, run read-only tool, Factored CoVe).
-* **Ambiguity Detected** → Ask the user a specific clarifying question.
-* **Domain / Capability Gap** → Hand over to a Specialist Agent.
-* **Low Confidence + High Risk (or Unresolved Verification)** → Escalate to a Human with a complete decision dossier.
+* **High Confidence + Low Risk** â†’ Answer / execute immediately with an Explainable Trust Card.
+* **Medium Confidence / Missing Evidence** â†’ Verify autonomously (search KB, run read-only tool, Factored CoVe).
+* **Ambiguity Detected** â†’ Ask the user a specific clarifying question.
+* **Domain / Capability Gap** â†’ Hand over to a Specialist Agent.
+* **Low Confidence + High Risk (or Unresolved Verification)** â†’ Escalate to a Human with a complete decision dossier.
 
 ---
 
@@ -20,36 +22,36 @@ TrustMesh attaches to existing agents without altering their codebase via three 
 | :--- | :--- | :--- |
 | **Plug 1: LLM Proxy** | Set `OPENAI_BASE_URL=http://localhost:8080/v1` | Intercepts prompts, reasoning, planned `tool_calls`, and draft answers; supports $K$-sampling and response steering. |
 | **Plug 2: Tool / MCP Firewall** | Point MCP / tool API URLs to TrustMesh | Intercepts every tool call (`get_order`, `refund_payment`, `issue_credit`) before execution; logs read-only evidence and blocks/escalates risky writes. |
-| **Plug 3: Outer Black-Box Gateway** | Route user traffic `User → TrustMesh → Agent` | Pre-flight ambiguity checks + post-flight claim verification for closed SaaS bots where Plug 1/2 cannot attach. |
+| **Plug 3: Outer Black-Box Gateway** | Route user traffic `User â†’ TrustMesh â†’ Agent` | Pre-flight ambiguity checks + post-flight claim verification for closed SaaS bots where Plug 1/2 cannot attach. |
 
 ---
 
 ## 3. Three-Layer Architecture (7 Core Modules)
 
 ```text
-┌──────────────────────────────────────────────────────────────────────────────┐
-│                 PLUG LAYER: LLM Proxy | Tool/MCP Firewall | Gateway          │
-└───────────────────────────────────────┬──────────────────────────────────────┘
-                                        ▼
-┌──────────────────────────────────────────────────────────────────────────────┐
-│ 1. SENSING & SCORING LAYER                                                   │
-│  ├── Uncertainty Engine: Discrete Semantic Entropy (SE) + R²C Perturbation   │
-│  ├── Evidence Analyzer : Atomic Claims (FActScore) + Batched API Bidir NLI   │
-│  └── Confidence Engine : Logistic Fusion + Platt Scaling + Conformal (CRC)   │
-└───────────────────────────────────────┬──────────────────────────────────────┘
-                                        ▼
-┌──────────────────────────────────────────────────────────────────────────────┐
-│ 2. CONTROL & ADAPTATION LAYER                                                │
-│  ├── Verification Planner: CRAG Tri-State + Factored CoVe (max_steps <= 2)   │
-│  ├── Risk & Policy Engine: PAP/PDP/PEP (Progent Rules + Contextual Policy)   │
-│  └── Trust Memory        : Time-Decaying Bayesian Beta + Reflexion Memory    │
-└───────────────────────────────────────┬──────────────────────────────────────┘
-                                        ▼
-┌──────────────────────────────────────────────────────────────────────────────┐
-│ 3. ASSURANCE LAYER                                                           │
-│  └── Decision & Audit Engine: Proof-Carrying Certificates + SHA-256 Chain    │
-│      (Persisted in Supabase + OpenTelemetry GenAI semantic conventions)      │
-└──────────────────────────────────────────────────────────────────────────────┘
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚                 PLUG LAYER: LLM Proxy | Tool/MCP Firewall | Gateway          â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                                        â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚ 1. SENSING & SCORING LAYER                                                   â”‚
+â”‚  â”œâ”€â”€ Uncertainty Engine: Discrete Semantic Entropy (SE) + RÂ²C Perturbation   â”‚
+â”‚  â”œâ”€â”€ Evidence Analyzer : Atomic Claims (FActScore) + Batched API Bidir NLI   â”‚
+â”‚  â””â”€â”€ Confidence Engine : Logistic Fusion + Platt Scaling + Conformal (CRC)   â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                                        â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚ 2. CONTROL & ADAPTATION LAYER                                                â”‚
+â”‚  â”œâ”€â”€ Verification Planner: CRAG Tri-State + Factored CoVe (max_steps <= 2)   â”‚
+â”‚  â”œâ”€â”€ Risk & Policy Engine: PAP/PDP/PEP (Progent Rules + Contextual Policy)   â”‚
+â”‚  â””â”€â”€ Trust Memory        : Time-Decaying Bayesian Beta + Reflexion Memory    â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+                                        â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚ 3. ASSURANCE LAYER                                                           â”‚
+â”‚  â””â”€â”€ Decision & Audit Engine: Proof-Carrying Certificates + SHA-256 Chain    â”‚
+â”‚      (Persisted in Supabase + OpenTelemetry GenAI semantic conventions)      â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 ---
@@ -62,7 +64,7 @@ TrustMesh attaches to existing agents without altering their codebase via three 
 * **Algorithm:** **Discrete Semantic Entropy (SE)** for single-step outputs, extended with **Reasoning-Path Perturbation ($R^2C$)** for multi-step tool/RAG workflows.
 * **How it works:**
   1. Triggered selectively (on medium/high-risk turns or missing evidence) to keep latency and API usage lean.
-  2. Sample $K = 3$ candidate outputs via parallel async calls (`asyncio.gather`—since Groq requires `n=1` and Gemini OpenAI-compat does not reliably support `n > 1`).
+  2. Sample $K = 3$ candidate outputs via parallel async calls (`asyncio.gather`â€”since Groq requires `n=1` and Gemini OpenAI-compat does not reliably support `n > 1`).
   3. Cluster semantically equivalent outputs using our fast batched API bidirectional equivalence check (e.g., `"Refund eligible"` and `"Order qualifies for a full refund"` merge into cluster $c$).
   4. Compute Shannon entropy over meaning clusters:
      $$H[C \mid x] = -\sum_{c} p(c \mid x) \log p(c \mid x)$$
@@ -105,8 +107,8 @@ TrustMesh attaches to existing agents without altering their codebase via three 
 * **How it works:**
   * **PAP (Policy Administration):** Versioned YAML/JSON policies stored in repo & synced to Supabase.
   * **PDP (Policy Decision Point):**
-    * *Layer 1 — Deterministic Lock (Progent):* Hard preconditions on tools, dollar limits, and required prior evidence nodes (e.g., `refund_payment` > `$100` requires verified `get_order` + `check_refund_eligibility` in session).
-    * *Layer 2 — Contextual Safety:* Evaluates multi-turn trajectory rules (e.g., prompt-injection / account-takeover signals).
+    * *Layer 1 â€” Deterministic Lock (Progent):* Hard preconditions on tools, dollar limits, and required prior evidence nodes (e.g., `refund_payment` > `$100` requires verified `get_order` + `check_refund_eligibility` in session).
+    * *Layer 2 â€” Contextual Safety:* Evaluates multi-turn trajectory rules (e.g., prompt-injection / account-takeover signals).
   * **PEP (Policy Enforcement Point):** Enforces 6 canonical decision obligations: `ALLOW`, `ALLOW_WITH_CAVEAT`, `REQUIRE_VERIFICATION`, `ASK_CLARIFICATION`, `HANDOFF_SPECIALIST`, or `ESCALATE_HUMAN`.
 
 #### 6. Trust Memory
@@ -130,5 +132,6 @@ TrustMesh attaches to existing agents without altering their codebase via three 
   * Stored in Supabase Postgres with batch Merkle root support for tamper detection.
 
 #### Enterprise Key Security Modes
-* **Mode A — Zero-Trust Sidecar + Stateless Header Pass-Through:** TrustMesh runs inside the customer's VPC/host. Incoming `Authorization` keys pass through in RAM only and are **redacted before audit logging** (with optional KMS/Vault key injection).
-* **Mode B — Zero-Key Observer + Tool Gate:** When LLM traffic cannot be proxied (e.g., private Azure OpenAI), the agent calls its own LLM directly while TrustMesh connects via **Plug 2 (Tool Gate) + Sanitized Telemetry** using its own verification relay key.
+* **Mode A â€” Zero-Trust Sidecar + Stateless Header Pass-Through:** TrustMesh runs inside the customer's VPC/host. Incoming `Authorization` keys pass through in RAM only and are **redacted before audit logging** (with optional KMS/Vault key injection).
+* **Mode B â€” Zero-Key Observer + Tool Gate:** When LLM traffic cannot be proxied (e.g., private Azure OpenAI), the agent calls its own LLM directly while TrustMesh connects via **Plug 2 (Tool Gate) + Sanitized Telemetry** using its own verification relay key.
+

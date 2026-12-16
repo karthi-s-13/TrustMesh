@@ -1,4 +1,6 @@
-# 04 — Development Phases & Team Split
+﻿> **Historical.** Superseded by [../spec.md](../spec.md) (Confidence Evaluation Service). Plug 1/2/3 packaging is not the product.
+
+# 04 â€” Development Phases & Team Split
 
 This roadmap breaks the build into **5 incremental phases** so the system works end-to-end early and avoids last-minute integration surprises.
 
@@ -28,7 +30,7 @@ This roadmap breaks the build into **5 incremental phases** so the system works 
 ---
 
 ## Phase 3: Control, Verification, Policy & Trust Memory
-**Goal:** TrustMesh actively routes decisions—verifying, clarifying, handing off, or escalating.
+**Goal:** TrustMesh actively routes decisionsâ€”verifying, clarifying, handing off, or escalating.
 * **Deliverables:**
   * **Risk & Policy Engine (`fintech_policies.yaml`):** Progent deterministic preconditions (e.g., `$100` refund cap without verified `get_order`) + contextual injection/safety checks.
   * **Verification Planner:** CRAG tri-state gating + Factored CoVe + forced read-only tool verification (`max_verify_steps <= 2`).
@@ -61,11 +63,12 @@ This roadmap breaks the build into **5 incremental phases** so the system works 
 
 ---
 
-## Suggested Team Role Split (3–4 Members)
+## Suggested Team Role Split (3â€“4 Members)
 
 | Role | Primary Ownership |
 | :--- | :--- |
-| **Member 1 — Proxy, Relay & Policy Lead** | FastAPI plugs (1, 2, 3), Gemini/Groq relay, Progent YAML policy engine, mock FinTech tools & baseline agent. |
-| **Member 2 — Confidence & Verification ML Lead** | Discrete SE, batched API Bidirectional NLI, Logistic Fusion, CRAG + Factored CoVe, Calibration & `run_benchmark.py`. |
-| **Member 3 — Supabase, Audit & Trust Memory Lead** | Supabase schema, SHA-256 hash-chained Audit Engine, Beta Trust Memory, Reflexion updates, unit/integration tests. |
-| **Member 4 — React Dashboard & Demo Lead** | React UI (Side-by-side Playground, Trust Card, Realtime Human Approval Queue, Eval Charts) + Demo Playbook rehearsal. |
+| **Member 1 â€” Proxy, Relay & Policy Lead** | FastAPI plugs (1, 2, 3), Gemini/Groq relay, Progent YAML policy engine, mock FinTech tools & baseline agent. |
+| **Member 2 â€” Confidence & Verification ML Lead** | Discrete SE, batched API Bidirectional NLI, Logistic Fusion, CRAG + Factored CoVe, Calibration & `run_benchmark.py`. |
+| **Member 3 â€” Supabase, Audit & Trust Memory Lead** | Supabase schema, SHA-256 hash-chained Audit Engine, Beta Trust Memory, Reflexion updates, unit/integration tests. |
+| **Member 4 â€” React Dashboard & Demo Lead** | React UI (Side-by-side Playground, Trust Card, Realtime Human Approval Queue, Eval Charts) + Demo Playbook rehearsal. |
+
