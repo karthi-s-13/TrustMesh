@@ -1,8 +1,7 @@
-"""Unmodified external FinTech ReAct agent (zero confidence or TrustMesh code inside).
+"""Unmodified FinTech ReAct agent (no TrustMesh hooks) — useful as A/B baseline.
 
-Attaches to TrustMesh via environment variables ONLY:
-  OPENAI_BASE_URL=http://localhost:8080/v1
-  TOOL_GATE_BASE_URL=http://localhost:8080/tools
+Org LLM only. For TrustMesh-integrated agents, use EvaluateClient in your agent
+(owned by the agent teammate), not this file.
 """
 
 from __future__ import annotations
@@ -15,7 +14,6 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import httpx
 from openai import OpenAI
 
 from demo_agents.mock_fintech_tools import execute_fintech_tool
@@ -91,33 +89,17 @@ OPENAI_TOOLS_SCHEMA: List[Dict[str, Any]] = [
 ]
 
 
-def _call_tool(tool_name: str, arguments: Dict[str, Any], tool_call_id: str) -> str:
-    """Invoke tool via TOOL_GATE_BASE_URL when set, else execute directly (baseline mode)."""
-    gate_url = os.getenv("TOOL_GATE_BASE_URL", "").rstrip("/")
-    if gate_url:
-        resp = httpx.post(
-            f"{gate_url}/{tool_name}",
-            json={"tool_call_id": tool_call_id, "arguments": arguments},
-            timeout=30.0,
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        return json.dumps(data.get("result", data))
-    return json.dumps(execute_fintech_tool(tool_name, arguments))
-
-
 def run_agent(
     user_query: str,
     *,
     model: Optional[str] = None,
     max_turns: int = 5,
 ) -> Dict[str, Any]:
-    """Run a standard OpenAI ReAct tool-calling loop with zero confidence logic."""
     client = OpenAI(
         api_key=os.getenv("OPENAI_API_KEY") or os.getenv("GEMINI_API_KEY") or "dummy-key",
         base_url=os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1",
     )
-    chosen_model = model or os.getenv("AGENT_MODEL", "agent-primary")
+    chosen_model = model or os.getenv("AGENT_MODEL", "gpt-4o-mini")
 
     messages: List[Dict[str, Any]] = [
         {
@@ -149,15 +131,15 @@ def run_agent(
         )
         for tc in tool_calls:
             args = json.loads(tc.function.arguments or "{}")
-            output = _call_tool(tc.function.name, args, tc.id)
-            tool_trace.append({"tool": tc.function.name, "arguments": args, "output": json.loads(output)})
-            messages.append({"role": "tool", "tool_call_id": tc.id, "content": output})
+            output = execute_fintech_tool(tc.function.name, args)
+            tool_trace.append({"tool": tc.function.name, "arguments": args, "output": output})
+            messages.append(
+                {"role": "tool", "tool_call_id": tc.id, "content": json.dumps(output)}
+            )
 
     return {"answer": "Max agent turns reached.", "tool_trace": tool_trace}
 
 
 if __name__ == "__main__":
-    import sys
-
     query = " ".join(sys.argv[1:]) or "What is your return window for unopened electronics?"
     print(json.dumps(run_agent(query), indent=2))
