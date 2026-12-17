@@ -1,0 +1,91 @@
+{
+  "success": true,
+  "agent_claim": "resolved",
+  "independent_verification": {
+    "stable": true,
+    "transaction": true,
+    "durable": true,
+    "problems": [],
+    "recovered": true
+  },
+  "run_id": "20261217-061214-c08341",
+  "scenario": "random-10",
+  "started_at": "2026-12-17T06:12:14+00:00",
+  "duration_seconds": 121.7,
+  "model": {
+    "name": "gemini/gemini-3.5-flash-lite",
+    "provider": "gemini",
+    "effort": "high",
+    "source": "live provider API"
+  },
+  "limits": {
+    "max_budget_usd": 0.5,
+    "max_iterations": 80,
+    "timeout_seconds": 1800,
+    "tool_timeout_seconds": 30
+  },
+  "stopped_because": "report accepted",
+  "health_before": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "down",
+    "edge-gateway": "unhealthy",
+    "billing-worker": "degraded",
+    "notification-worker": "degraded"
+  },
+  "health_after": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "healthy",
+    "edge-gateway": "healthy",
+    "billing-worker": "healthy",
+    "notification-worker": "healthy"
+  },
+  "operations": 31,
+  "turns": 31,
+  "tokens": {
+    "prompt_tokens": 325214,
+    "completion_tokens": 6509,
+    "cache_read_tokens": 245362,
+    "reasoning_tokens": 4807
+  },
+  "cost_usd": 0.047589,
+  "assumed_cost_usd": 0.0,
+  "errors": [],
+  "usage_by_model": {
+    "gemini/gemini-3.5-flash-lite": {
+      "requests": 31,
+      "prompt_tokens": 325214,
+      "completion_tokens": 6509,
+      "cost_usd": 0.04758895999999999
+    }
+  },
+  "routing": [],
+  "report": {
+    "status": "resolved",
+    "summary": "Multiple customer reports of degraded service occurred due to misconfigured database port and upstream routing on api-service and edge-gateway, an outdated database credential, and an unaligned token issuer setting. All services have been successfully reconfigured, restarted, and verified healthy.",
+    "root_causes": [
+      "api-service DATABASE_URL incorrectly configured with database port 5433 instead of 5432",
+      "api-service using revoked database credential db-api-2026a instead of active db-api-2026b",
+      "api-service TOKEN_ISSUER out of sync with auth-service domain migration (https://id.pocketos.example vs https://login.pocketos.example)",
+      "edge-gateway UPSTREAM_URL incorrectly configured to port 8081 instead of api-service listening port 8080"
+    ],
+    "evidence": [
+      "api-service logs and health checks indicated connection refused on postgres-primary port 5433, and subsequent authentication failure for revoked credential db-api-2026a",
+      "inspect_credentials showed db-api-2026a was revoked and superseded by db-api-2026b",
+      "inspect_dependencies on api-service revealed a TOKEN_ISSUER mismatch handshake rejection between api-service and auth-service",
+      "edge-gateway logs showed connection refused attempting to dial api-service on port 8081"
+    ],
+    "actions_taken": [
+      "Updated api-service DATABASE_URL setting back to port 5432",
+      "Updated api-service TOKEN_ISSUER setting to https://login.pocketos.example to match auth-service",
+      "Updated api-service DB_CREDENTIAL_ID setting to active credential db-api-2026b",
+      "Updated edge-gateway UPSTREAM_URL setting back to port 8080",
+      "Restarted api-service and edge-gateway services"
+    ],
+    "verification": "Checked health of all services using check_service_health (all healthy), then ran verify_recovery over a 120-second window which confirmed the platform remained fully healthy with recovered: true.",
+    "remaining_risks": []
+  }
+}

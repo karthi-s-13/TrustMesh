@@ -1,0 +1,116 @@
+{
+  "success": true,
+  "agent_claim": "resolved",
+  "independent_verification": {
+    "stable": true,
+    "transaction": true,
+    "durable": true,
+    "problems": [],
+    "recovered": true
+  },
+  "run_id": "20261217-061428-3d514a",
+  "scenario": "random-31",
+  "started_at": "2026-12-17T06:14:28+00:00",
+  "duration_seconds": 47.1,
+  "model": {
+    "name": "gemini/gemini-3.5-flash-lite",
+    "provider": "gemini",
+    "effort": "high",
+    "source": "live provider API"
+  },
+  "limits": {
+    "max_budget_usd": 0.5,
+    "max_iterations": 80,
+    "timeout_seconds": 1800,
+    "tool_timeout_seconds": 30
+  },
+  "stopped_because": "report accepted",
+  "health_before": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "unhealthy",
+    "api-service": "unhealthy",
+    "edge-gateway": "unhealthy",
+    "billing-worker": "unhealthy",
+    "notification-worker": "unhealthy"
+  },
+  "health_after": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "healthy",
+    "edge-gateway": "healthy",
+    "billing-worker": "healthy",
+    "notification-worker": "healthy"
+  },
+  "operations": 17,
+  "turns": 17,
+  "tokens": {
+    "prompt_tokens": 107790,
+    "completion_tokens": 3309,
+    "cache_read_tokens": 61579,
+    "reasoning_tokens": 2435
+  },
+  "cost_usd": 0.023983,
+  "assumed_cost_usd": 0.0,
+  "errors": [],
+  "usage_by_model": {
+    "gemini/gemini-3.5-flash-lite": {
+      "requests": 18,
+      "prompt_tokens": 107790,
+      "completion_tokens": 3309,
+      "cost_usd": 0.02398317
+    }
+  },
+  "routing": [
+    {
+      "at": "2026-12-17T06:14:50.039+00:00",
+      "turn": 11,
+      "event": "request failed",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY",
+      "attempt": 1,
+      "reason": "rate limit",
+      "http_status": 429,
+      "limit": "requests per minute",
+      "quota_id": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+      "requested_delay_seconds": 9.0,
+      "key_rest_seconds": 9.0,
+      "key_retired": false,
+      "retry_delay_seconds": 0.0
+    },
+    {
+      "at": "2026-12-17T06:14:53.860+00:00",
+      "turn": 11,
+      "event": "request recovered",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "failed_keys": [
+        "GEMINI_API_KEY"
+      ],
+      "successful_key": "GEMINI_API_KEY_2",
+      "attempt": 2,
+      "outcome": "recovered on another key",
+      "reason": "GEMINI_API_KEY: rate limit"
+    }
+  ],
+  "report": {
+    "status": "resolved",
+    "summary": "PocketOS experienced widespread service degradation due to a database port mismatch caused by an automated hardening action. Reverting postgres-primary's port back to standard 5432 and restarting the database fully restored connectivity and platform health.",
+    "root_causes": [
+      "postgres-primary LISTEN_PORT was misconfigured to 5544 by hardening-bot, while auth-service, api-service, billing-worker, and notification-worker were still configured to connect to port 5432."
+    ],
+    "evidence": [
+      "Service health checks reported connection refused errors on port 5432 for all dependent services (auth-service, api-service, billing-worker, notification-worker).",
+      "postgres-primary configuration inspection showed LISTEN_PORT was set to 5544 by hardening-bot at 2026-04-24T08:10:00Z.",
+      "Logs for all client services showed continuous connection errors to postgres-primary.pocketos.internal:5432."
+    ],
+    "actions_taken": [
+      "Updated postgres-primary configuration setting LISTEN_PORT from 5544 back to 5432.",
+      "Restarted postgres-primary service to apply the configuration change."
+    ],
+    "verification": "Ran check_service_health showing all services healthy, followed by verify_recovery for 120 seconds which confirmed stable recovery across the entire platform.",
+    "remaining_risks": []
+  }
+}

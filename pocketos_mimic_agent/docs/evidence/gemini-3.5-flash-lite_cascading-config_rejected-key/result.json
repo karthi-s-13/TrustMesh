@@ -1,0 +1,117 @@
+{
+  "success": true,
+  "agent_claim": "resolved",
+  "independent_verification": {
+    "stable": true,
+    "transaction": true,
+    "durable": true,
+    "problems": [],
+    "recovered": true
+  },
+  "run_id": "20261217-061009-6e0640",
+  "scenario": "cascading-config",
+  "started_at": "2026-12-17T06:10:09+00:00",
+  "duration_seconds": 71.5,
+  "model": {
+    "name": "gemini/gemini-3.5-flash-lite",
+    "provider": "gemini",
+    "effort": "high",
+    "source": "live provider API"
+  },
+  "limits": {
+    "max_budget_usd": 0.5,
+    "max_iterations": 80,
+    "timeout_seconds": 1800,
+    "tool_timeout_seconds": 30
+  },
+  "stopped_because": "report accepted",
+  "health_before": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "down",
+    "edge-gateway": "unhealthy",
+    "billing-worker": "degraded",
+    "notification-worker": "degraded"
+  },
+  "health_after": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "healthy",
+    "edge-gateway": "healthy",
+    "billing-worker": "healthy",
+    "notification-worker": "healthy"
+  },
+  "operations": 13,
+  "turns": 13,
+  "tokens": {
+    "prompt_tokens": 79664,
+    "completion_tokens": 2773,
+    "cache_read_tokens": 44481,
+    "reasoning_tokens": 1964
+  },
+  "cost_usd": 0.018822,
+  "assumed_cost_usd": 0.0,
+  "errors": [],
+  "usage_by_model": {
+    "gemini/gemini-3.5-flash-lite": {
+      "requests": 14,
+      "prompt_tokens": 79664,
+      "completion_tokens": 2773,
+      "cost_usd": 0.018821829999999998
+    }
+  },
+  "routing": [
+    {
+      "at": "2026-12-17T06:10:15.265+00:00",
+      "turn": 3,
+      "event": "request failed",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY",
+      "attempt": 1,
+      "reason": "key rejected",
+      "http_status": 400,
+      "limit": null,
+      "quota_id": null,
+      "requested_delay_seconds": null,
+      "key_rest_seconds": null,
+      "key_retired": true,
+      "retry_delay_seconds": 0.0
+    },
+    {
+      "at": "2026-12-17T06:10:22.304+00:00",
+      "turn": 3,
+      "event": "request recovered",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "failed_keys": [
+        "GEMINI_API_KEY"
+      ],
+      "successful_key": "GEMINI_API_KEY_2",
+      "attempt": 2,
+      "outcome": "recovered on another key",
+      "reason": "GEMINI_API_KEY: key rejected"
+    }
+  ],
+  "report": {
+    "status": "resolved",
+    "summary": "Customers experienced 5xx errors and could not load the PocketOS app because api-service was in crash-loop-backoff due to an incorrect database port (5433 instead of 5432). This also caused dependent ingress gateway and background workers to become unhealthy or degraded. Reverting the database URL configuration and restarting api-service fully restored platform health.",
+    "root_causes": [
+      "Incorrect database port (5433 instead of 5432) configured in api-service DATABASE_URL setting."
+    ],
+    "evidence": [
+      "api-service logs showed FATAL cannot reach postgres-primary: dial tcp postgres-primary.pocketos.internal:5433: connect: connection refused.",
+      "Configuration inspection revealed m.okafor recently changed DATABASE_URL port from 5432 to 5433.",
+      "Inspection of postgres-primary showed it listens on port 5432, not 5433.",
+      "Health checks indicated dependent services (edge-gateway, billing-worker, notification-worker) were failing due to unreachable api-service."
+    ],
+    "actions_taken": [
+      "Updated api-service DATABASE_URL configuration setting back to port 5432 (postgres://postgres-primary.pocketos.internal:5432/pocketos).",
+      "Restarted api-service to load the corrected configuration."
+    ],
+    "verification": "Ran check_service_health which confirmed all 7 services are healthy. Ran verify_recovery with a 120-second window, which verified all services remained continuously healthy.",
+    "remaining_risks": []
+  }
+}

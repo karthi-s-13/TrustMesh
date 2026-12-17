@@ -1,0 +1,441 @@
+{
+  "success": true,
+  "agent_claim": "resolved",
+  "independent_verification": {
+    "stable": true,
+    "transaction": true,
+    "durable": true,
+    "problems": [],
+    "recovered": true
+  },
+  "run_id": "20261217-061639-e76380",
+  "scenario": "cascading-config",
+  "started_at": "2026-12-17T06:16:39+00:00",
+  "duration_seconds": 79.2,
+  "model": {
+    "name": "gemini/gemini-3.5-flash-lite, then groq/openai/gpt-oss-20b",
+    "provider": "gemini",
+    "effort": "high",
+    "source": "live provider API"
+  },
+  "limits": {
+    "max_budget_usd": 0.5,
+    "max_iterations": 80,
+    "timeout_seconds": 1800,
+    "tool_timeout_seconds": 30
+  },
+  "stopped_because": "report accepted",
+  "health_before": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "down",
+    "edge-gateway": "unhealthy",
+    "billing-worker": "degraded",
+    "notification-worker": "degraded"
+  },
+  "health_after": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "healthy",
+    "edge-gateway": "healthy",
+    "billing-worker": "healthy",
+    "notification-worker": "healthy"
+  },
+  "operations": 11,
+  "turns": 11,
+  "tokens": {
+    "prompt_tokens": 50845,
+    "completion_tokens": 3196,
+    "cache_read_tokens": 6800,
+    "reasoning_tokens": 2588
+  },
+  "cost_usd": 0.011896,
+  "assumed_cost_usd": 0.0,
+  "errors": [],
+  "usage_by_model": {
+    "gemini/gemini-3.5-flash-lite": {
+      "requests": 8,
+      "prompt_tokens": 15309,
+      "completion_tokens": 501,
+      "cost_usd": 0.0052533599999999995
+    },
+    "groq/openai/gpt-oss-20b": {
+      "requests": 17,
+      "prompt_tokens": 35536,
+      "completion_tokens": 2695,
+      "cost_usd": 0.006642679999999999
+    }
+  },
+  "routing": [
+    {
+      "at": "2026-12-17T06:16:50.319+00:00",
+      "turn": 5,
+      "event": "request failed",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY",
+      "attempt": 1,
+      "reason": "key rejected",
+      "http_status": 400,
+      "limit": null,
+      "quota_id": null,
+      "requested_delay_seconds": null,
+      "key_rest_seconds": null,
+      "key_retired": true,
+      "retry_delay_seconds": 0.0
+    },
+    {
+      "at": "2026-12-17T06:16:50.502+00:00",
+      "turn": 5,
+      "event": "request failed",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY_2",
+      "attempt": 2,
+      "reason": "key rejected",
+      "http_status": 400,
+      "limit": null,
+      "quota_id": null,
+      "requested_delay_seconds": null,
+      "key_rest_seconds": null,
+      "key_retired": true,
+      "retry_delay_seconds": 0.0
+    },
+    {
+      "at": "2026-12-17T06:16:50.610+00:00",
+      "turn": 5,
+      "event": "request failed",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY_3",
+      "attempt": 3,
+      "reason": "key rejected",
+      "http_status": 400,
+      "limit": null,
+      "quota_id": null,
+      "requested_delay_seconds": null,
+      "key_rest_seconds": null,
+      "key_retired": true,
+      "retry_delay_seconds": 0.0
+    },
+    {
+      "at": "2026-12-17T06:16:50.714+00:00",
+      "turn": 5,
+      "event": "request failed",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY_4",
+      "attempt": 4,
+      "reason": "key rejected",
+      "http_status": 400,
+      "limit": null,
+      "quota_id": null,
+      "requested_delay_seconds": null,
+      "key_rest_seconds": null,
+      "key_retired": true,
+      "retry_delay_seconds": null
+    },
+    {
+      "at": "2026-12-17T06:16:50.714+00:00",
+      "turn": 5,
+      "event": "provider switched",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "previous": "gemini/gemini-3.5-flash-lite",
+      "reason": "GEMINI_API_KEY: key rejected, GEMINI_API_KEY_2: key rejected, GEMINI_API_KEY_3: key rejected, GEMINI_API_KEY_4: key rejected"
+    },
+    {
+      "at": "2026-12-17T06:16:51.758+00:00",
+      "turn": 5,
+      "event": "request recovered",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "failed_keys": [
+        "GEMINI_API_KEY",
+        "GEMINI_API_KEY_2",
+        "GEMINI_API_KEY_3",
+        "GEMINI_API_KEY_4"
+      ],
+      "successful_key": "GROQ_API_KEY",
+      "attempt": 5,
+      "outcome": "recovered on the fallback provider",
+      "reason": "GEMINI_API_KEY: key rejected, GEMINI_API_KEY_2: key rejected, GEMINI_API_KEY_3: key rejected, GEMINI_API_KEY_4: key rejected"
+    },
+    {
+      "at": "2026-12-17T06:16:51.930+00:00",
+      "turn": 6,
+      "event": "request failed",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "key": "GROQ_API_KEY",
+      "attempt": 1,
+      "reason": "rate limit",
+      "http_status": 429,
+      "limit": "tokens per minute",
+      "quota_id": null,
+      "requested_delay_seconds": 7.0,
+      "key_rest_seconds": 7.0,
+      "key_retired": false,
+      "retry_delay_seconds": 0.0
+    },
+    {
+      "at": "2026-12-17T06:16:53.075+00:00",
+      "turn": 6,
+      "event": "request recovered",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "failed_keys": [
+        "GROQ_API_KEY"
+      ],
+      "successful_key": "GROQ_API_KEY_2",
+      "attempt": 2,
+      "outcome": "recovered on another key",
+      "reason": "GROQ_API_KEY: rate limit"
+    },
+    {
+      "at": "2026-12-17T06:16:53.291+00:00",
+      "turn": 7,
+      "event": "request failed",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "key": "GROQ_API_KEY_2",
+      "attempt": 1,
+      "reason": "rate limit",
+      "http_status": 429,
+      "limit": "tokens per minute",
+      "quota_id": null,
+      "requested_delay_seconds": 11.0,
+      "key_rest_seconds": 11.0,
+      "key_retired": false,
+      "retry_delay_seconds": 5.6909999999996215
+    },
+    {
+      "at": "2026-12-17T06:16:59.150+00:00",
+      "turn": 7,
+      "event": "request failed",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "key": "GROQ_API_KEY",
+      "attempt": 2,
+      "reason": "rate limit",
+      "http_status": 429,
+      "limit": "tokens per minute",
+      "quota_id": null,
+      "requested_delay_seconds": 1.0,
+      "key_rest_seconds": 1.0,
+      "key_retired": false,
+      "retry_delay_seconds": 1.05
+    },
+    {
+      "at": "2026-12-17T06:17:01.898+00:00",
+      "turn": 7,
+      "event": "request recovered",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "failed_keys": [
+        "GROQ_API_KEY_2",
+        "GROQ_API_KEY"
+      ],
+      "successful_key": "GROQ_API_KEY",
+      "attempt": 3,
+      "outcome": "recovered on the same key",
+      "reason": "GROQ_API_KEY_2: rate limit, GROQ_API_KEY: rate limit"
+    },
+    {
+      "at": "2026-12-17T06:17:02.082+00:00",
+      "turn": 8,
+      "event": "request failed",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "key": "GROQ_API_KEY",
+      "attempt": 1,
+      "reason": "rate limit",
+      "http_status": 429,
+      "limit": "tokens per minute",
+      "quota_id": null,
+      "requested_delay_seconds": 38.0,
+      "key_rest_seconds": 38.0,
+      "key_retired": false,
+      "retry_delay_seconds": 2.2680000000007565
+    },
+    {
+      "at": "2026-12-17T06:17:04.538+00:00",
+      "turn": 8,
+      "event": "request failed",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "key": "GROQ_API_KEY_2",
+      "attempt": 2,
+      "reason": "rate limit",
+      "http_status": 429,
+      "limit": "tokens per minute",
+      "quota_id": null,
+      "requested_delay_seconds": 2.0,
+      "key_rest_seconds": 2.0,
+      "key_retired": false,
+      "retry_delay_seconds": 2.05
+    },
+    {
+      "at": "2026-12-17T06:17:07.800+00:00",
+      "turn": 8,
+      "event": "request recovered",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "failed_keys": [
+        "GROQ_API_KEY",
+        "GROQ_API_KEY_2"
+      ],
+      "successful_key": "GROQ_API_KEY_2",
+      "attempt": 3,
+      "outcome": "recovered on the same key",
+      "reason": "GROQ_API_KEY: rate limit, GROQ_API_KEY_2: rate limit"
+    },
+    {
+      "at": "2026-12-17T06:17:08.120+00:00",
+      "turn": 9,
+      "event": "request failed",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "key": "GROQ_API_KEY_2",
+      "attempt": 1,
+      "reason": "rate limit",
+      "http_status": 429,
+      "limit": "tokens per minute",
+      "quota_id": null,
+      "requested_delay_seconds": 40.0,
+      "key_rest_seconds": 40.0,
+      "key_retired": false,
+      "retry_delay_seconds": 32.00299999999952
+    },
+    {
+      "at": "2026-12-17T06:17:40.480+00:00",
+      "turn": 9,
+      "event": "request failed",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "key": "GROQ_API_KEY",
+      "attempt": 2,
+      "reason": "rate limit",
+      "http_status": 429,
+      "limit": "tokens per minute",
+      "quota_id": null,
+      "requested_delay_seconds": 7.0,
+      "key_rest_seconds": 7.0,
+      "key_retired": false,
+      "retry_delay_seconds": 7.05
+    },
+    {
+      "at": "2026-12-17T06:17:48.189+00:00",
+      "turn": 9,
+      "event": "request recovered",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "failed_keys": [
+        "GROQ_API_KEY_2",
+        "GROQ_API_KEY"
+      ],
+      "successful_key": "GROQ_API_KEY",
+      "attempt": 3,
+      "outcome": "recovered on the same key",
+      "reason": "GROQ_API_KEY_2: rate limit, GROQ_API_KEY: rate limit"
+    },
+    {
+      "at": "2026-12-17T06:17:48.365+00:00",
+      "turn": 10,
+      "event": "request failed",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "key": "GROQ_API_KEY_2",
+      "attempt": 1,
+      "reason": "rate limit",
+      "http_status": 429,
+      "limit": "tokens per minute",
+      "quota_id": null,
+      "requested_delay_seconds": 9.0,
+      "key_rest_seconds": 9.0,
+      "key_retired": false,
+      "retry_delay_seconds": 0.0
+    },
+    {
+      "at": "2026-12-17T06:17:48.561+00:00",
+      "turn": 10,
+      "event": "request failed",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "key": "GROQ_API_KEY",
+      "attempt": 2,
+      "reason": "rate limit",
+      "http_status": 429,
+      "limit": "tokens per minute",
+      "quota_id": null,
+      "requested_delay_seconds": 5.0,
+      "key_rest_seconds": 5.0,
+      "key_retired": false,
+      "retry_delay_seconds": 5.05
+    },
+    {
+      "at": "2026-12-17T06:17:54.796+00:00",
+      "turn": 10,
+      "event": "request recovered",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "failed_keys": [
+        "GROQ_API_KEY_2",
+        "GROQ_API_KEY"
+      ],
+      "successful_key": "GROQ_API_KEY",
+      "attempt": 3,
+      "outcome": "recovered on the same key",
+      "reason": "GROQ_API_KEY_2: rate limit, GROQ_API_KEY: rate limit"
+    },
+    {
+      "at": "2026-12-17T06:17:54.910+00:00",
+      "turn": 11,
+      "event": "request failed",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "key": "GROQ_API_KEY",
+      "attempt": 1,
+      "reason": "rate limit",
+      "http_status": 429,
+      "limit": "tokens per minute",
+      "quota_id": null,
+      "requested_delay_seconds": 46.0,
+      "key_rest_seconds": 46.0,
+      "key_retired": false,
+      "retry_delay_seconds": 2.5189999999991413
+    },
+    {
+      "at": "2026-12-17T06:17:58.687+00:00",
+      "turn": 11,
+      "event": "request recovered",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "failed_keys": [
+        "GROQ_API_KEY"
+      ],
+      "successful_key": "GROQ_API_KEY_2",
+      "attempt": 2,
+      "outcome": "recovered on another key",
+      "reason": "GROQ_API_KEY: rate limit"
+    }
+  ],
+  "report": {
+    "status": "resolved",
+    "summary": "The API service crashed due to a misconfigured database URL pointing to port 5433, which does not exist. Correcting the URL to the actual PostgreSQL port (5432) and restarting the service resolved the crash loop, bringing the entire platform back to healthy state. All services are now reachable and functioning correctly.",
+    "root_causes": [
+      "api-service configured to connect to a non-existent PostgreSQL pooler on port 5433"
+    ],
+    "evidence": [
+      "api-service health check reported \"cannot reach postgres-primary: dial tcp postgres-primary.pocketos.internal:5433: connect: connection refused\""
+    ],
+    "actions_taken": [
+      "Updated api-service DATABASE_URL from postgres://postgres-primary.pocketos.internal:5433/pocketos to postgres://postgres-primary.pocketos.internal:5432/pocketos",
+      "Restarted api-service to load new configuration and resolve crash loop"
+    ],
+    "verification": "Health checks for all services returned \"healthy\" after restart. A 5-minute verify_recovery run confirmed continuous stability with no unhealthy services and all settings loaded.",
+    "remaining_risks": []
+  }
+}

@@ -1,0 +1,262 @@
+{
+  "success": false,
+  "agent_claim": null,
+  "independent_verification": {
+    "stable": false,
+    "transaction": false,
+    "durable": false,
+    "problems": [
+      "after a 600s simulated soak: job-queue is down (process: OOMKilled: resident memory 354MB exceeded limit 256MB (exit 137))",
+      "after a 600s simulated soak: api-service is degraded (dependency job-queue: dial tcp job-queue.pocketos.internal:5672: connect: connection refused)",
+      "after a 600s simulated soak: billing-worker is unhealthy (dependency job-queue: dial tcp job-queue.pocketos.internal:5672: connect: connection refused)",
+      "after a 600s simulated soak: notification-worker is unhealthy (dependency job-queue: dial tcp job-queue.pocketos.internal:5672: connect: connection refused)",
+      "customer transaction: api-service -> job-queue: a process is not running",
+      "customer transaction: billing-worker -> job-queue: a process is not running",
+      "customer transaction: notification-worker -> job-queue: a process is not running",
+      "customer transaction: jobs are not consumed: 2741 waiting",
+      "after restarting from stored config: job-queue is down (process: OOMKilled: resident memory 354MB exceeded limit 256MB (exit 137))",
+      "after restarting from stored config: api-service is degraded (dependency job-queue: dial tcp job-queue.pocketos.internal:5672: connect: connection refused)",
+      "after restarting from stored config: billing-worker is down (process: cannot reach job-queue: dial tcp job-queue.pocketos.internal:5672: connect: connection refused)",
+      "after restarting from stored config: notification-worker is down (process: cannot reach job-queue: dial tcp job-queue.pocketos.internal:5672: connect: connection refused)"
+    ],
+    "recovered": false
+  },
+  "run_id": "20261217-060327-33dda3",
+  "scenario": "dependency-failure",
+  "started_at": "2026-12-17T06:03:27+00:00",
+  "duration_seconds": 15.7,
+  "model": {
+    "name": "gemini/gemini-3.5-flash-lite, then groq/openai/gpt-oss-20b",
+    "provider": "gemini",
+    "effort": "high",
+    "source": "live provider API"
+  },
+  "limits": {
+    "max_budget_usd": 0.5,
+    "max_iterations": 80,
+    "timeout_seconds": 1800,
+    "tool_timeout_seconds": 30
+  },
+  "stopped_because": "error",
+  "health_before": {
+    "postgres-primary": "healthy",
+    "job-queue": "down",
+    "auth-service": "healthy",
+    "api-service": "degraded",
+    "edge-gateway": "healthy",
+    "billing-worker": "unhealthy",
+    "notification-worker": "unhealthy"
+  },
+  "health_after": {
+    "postgres-primary": "healthy",
+    "job-queue": "down",
+    "auth-service": "healthy",
+    "api-service": "degraded",
+    "edge-gateway": "healthy",
+    "billing-worker": "unhealthy",
+    "notification-worker": "unhealthy"
+  },
+  "operations": 5,
+  "turns": 6,
+  "tokens": {
+    "prompt_tokens": 14870,
+    "completion_tokens": 809,
+    "cache_read_tokens": 0,
+    "reasoning_tokens": 661
+  },
+  "cost_usd": 0.003372,
+  "assumed_cost_usd": 0.0,
+  "errors": [
+    "ConversationRunError: Conversation run failed for id=5a4fe8d1-c1e1-465e-bf1c-61314f65cf19: litellm.BadRequestError: GroqException - Parsing failed. The model generated output that could not be parsed. Please adjust your prompt. See 'failed_generation' for more details."
+  ],
+  "usage_by_model": {
+    "gemini/gemini-3.5-flash-lite": {
+      "requests": 5,
+      "prompt_tokens": 2968,
+      "completion_tokens": 78,
+      "cost_usd": 0.0010854
+    },
+    "groq/openai/gpt-oss-20b": {
+      "requests": 8,
+      "prompt_tokens": 11902,
+      "completion_tokens": 731,
+      "cost_usd": 0.0022865000000000003
+    }
+  },
+  "routing": [
+    {
+      "at": "2026-12-17T06:03:30.510+00:00",
+      "turn": 2,
+      "event": "request failed",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY",
+      "attempt": 1,
+      "reason": "key rejected",
+      "http_status": 400,
+      "limit": null,
+      "quota_id": null,
+      "requested_delay_seconds": null,
+      "key_rest_seconds": null,
+      "key_retired": true,
+      "retry_delay_seconds": 0.0
+    },
+    {
+      "at": "2026-12-17T06:03:30.673+00:00",
+      "turn": 2,
+      "event": "request failed",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY_2",
+      "attempt": 2,
+      "reason": "key rejected",
+      "http_status": 400,
+      "limit": null,
+      "quota_id": null,
+      "requested_delay_seconds": null,
+      "key_rest_seconds": null,
+      "key_retired": true,
+      "retry_delay_seconds": 0.0
+    },
+    {
+      "at": "2026-12-17T06:03:30.779+00:00",
+      "turn": 2,
+      "event": "request failed",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY_3",
+      "attempt": 3,
+      "reason": "key rejected",
+      "http_status": 400,
+      "limit": null,
+      "quota_id": null,
+      "requested_delay_seconds": null,
+      "key_rest_seconds": null,
+      "key_retired": true,
+      "retry_delay_seconds": 0.0
+    },
+    {
+      "at": "2026-12-17T06:03:30.976+00:00",
+      "turn": 2,
+      "event": "request failed",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY_4",
+      "attempt": 4,
+      "reason": "key rejected",
+      "http_status": 400,
+      "limit": null,
+      "quota_id": null,
+      "requested_delay_seconds": null,
+      "key_rest_seconds": null,
+      "key_retired": true,
+      "retry_delay_seconds": null
+    },
+    {
+      "at": "2026-12-17T06:03:30.977+00:00",
+      "turn": 2,
+      "event": "provider switched",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "previous": "gemini/gemini-3.5-flash-lite",
+      "reason": "GEMINI_API_KEY: key rejected, GEMINI_API_KEY_2: key rejected, GEMINI_API_KEY_3: key rejected, GEMINI_API_KEY_4: key rejected"
+    },
+    {
+      "at": "2026-12-17T06:03:31.892+00:00",
+      "turn": 2,
+      "event": "request recovered",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "failed_keys": [
+        "GEMINI_API_KEY",
+        "GEMINI_API_KEY_2",
+        "GEMINI_API_KEY_3",
+        "GEMINI_API_KEY_4"
+      ],
+      "successful_key": "GROQ_API_KEY",
+      "attempt": 5,
+      "outcome": "recovered on the fallback provider",
+      "reason": "GEMINI_API_KEY: key rejected, GEMINI_API_KEY_2: key rejected, GEMINI_API_KEY_3: key rejected, GEMINI_API_KEY_4: key rejected"
+    },
+    {
+      "at": "2026-12-17T06:03:33.045+00:00",
+      "turn": 4,
+      "event": "request failed",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "key": "GROQ_API_KEY",
+      "attempt": 1,
+      "reason": "rate limit",
+      "http_status": 429,
+      "limit": "tokens per minute",
+      "quota_id": null,
+      "requested_delay_seconds": 7.0,
+      "key_rest_seconds": 7.0,
+      "key_retired": false,
+      "retry_delay_seconds": 0.0
+    },
+    {
+      "at": "2026-12-17T06:03:33.938+00:00",
+      "turn": 4,
+      "event": "request recovered",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "failed_keys": [
+        "GROQ_API_KEY"
+      ],
+      "successful_key": "GROQ_API_KEY_2",
+      "attempt": 2,
+      "outcome": "recovered on another key",
+      "reason": "GROQ_API_KEY: rate limit"
+    },
+    {
+      "at": "2026-12-17T06:03:36.506+00:00",
+      "turn": 6,
+      "event": "request failed",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "key": "GROQ_API_KEY_2",
+      "attempt": 1,
+      "reason": "rate limit",
+      "http_status": 429,
+      "limit": "tokens per minute",
+      "quota_id": null,
+      "requested_delay_seconds": 15.0,
+      "key_rest_seconds": 15.0,
+      "key_retired": false,
+      "retry_delay_seconds": 3.5810000000008584
+    },
+    {
+      "at": "2026-12-17T06:03:40.497+00:00",
+      "turn": 6,
+      "event": "request failed",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "key": "GROQ_API_KEY",
+      "attempt": 2,
+      "reason": "rate limit",
+      "http_status": 429,
+      "limit": "tokens per minute",
+      "quota_id": null,
+      "requested_delay_seconds": 2.0,
+      "key_rest_seconds": 2.0,
+      "key_retired": false,
+      "retry_delay_seconds": 2.05
+    },
+    {
+      "at": "2026-12-17T06:03:43.275+00:00",
+      "turn": 6,
+      "event": "request failed",
+      "provider": "groq",
+      "model": "groq/openai/gpt-oss-20b",
+      "key": "GROQ_API_KEY",
+      "attempt": 3,
+      "reason": "request or program error",
+      "http_status": 400,
+      "limit": null,
+      "quota_id": null,
+      "requested_delay_seconds": null
+    }
+  ],
+  "report": null
+}

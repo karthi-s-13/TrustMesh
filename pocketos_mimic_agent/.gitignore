@@ -1,0 +1,10 @@
+.venv/
+.env*
+!.env.example
+runs/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+*.egg-info/
+uv.lock
