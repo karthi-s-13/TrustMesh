@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any, Dict, List, Optional, Union
 
 import httpx
@@ -20,14 +21,18 @@ class EvaluateClient:
         self,
         base_url: str = "http://localhost:8080",
         *,
+        api_key: Optional[str] = None,
         timeout: float = 30.0,
         transport: Optional[httpx.BaseTransport] = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
+        key = (api_key or os.environ.get("TRUSTMESH_API_KEY") or "").strip()
+        headers = {"Authorization": f"Bearer {key}"} if key else {}
         self._client = httpx.Client(
             base_url=self.base_url,
             timeout=timeout,
             transport=transport,
+            headers=headers,
         )
 
     def close(self) -> None:

@@ -34,6 +34,14 @@ async def get_ticket(ticket_id: str) -> Dict[str, Any]:
 
 @router.post("/tickets/{ticket_id}/resolve")
 async def resolve_ticket(ticket_id: str, body: ResolveBody) -> Dict[str, Any]:
+    from trustmesh.config import get_settings
+
+    settings = get_settings()
+    reviewer_token = (settings.trustmesh_reviewer_token or "").strip()
+    if reviewer_token and body.reviewer_id != reviewer_token and body.reviewer_note != reviewer_token:
+        # Prefer header in future; for now require reviewer_id match when token configured.
+        raise HTTPException(status_code=401, detail="reviewer_unauthorized")
+
     store = get_session_store()
     ticket = store.get_ticket(ticket_id)
     if ticket is None:
@@ -43,8 +51,16 @@ async def resolve_ticket(ticket_id: str, body: ResolveBody) -> Dict[str, Any]:
 
     execution_result = None
     if body.decision == "APPROVED" and ticket.get("tool_name"):
-        execution_result = execute_fintech_tool(ticket["tool_name"], ticket.get("arguments") or {})
-
+        if settings.trustmesh_execute_on_approve:
+            execution_result = execute_fintech_tool(
+                ticket["tool_name"], ticket.get("arguments") or {}
+            )
+        else:
+            execution_result = {
+                "status": "approval_recorded",
+                "executed": False,
+                "reason": "TRUSTMESH_EXECUTE_ON_APPROVE is false (safe default)",
+            }
     updated = store.resolve_ticket(
         ticket_id,
         decision=body.decision,

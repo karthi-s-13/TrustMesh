@@ -75,8 +75,10 @@ def _clarify_text(reasons: list[str]) -> str:
 
 
 def _trust_prior(req: EvaluateRequest, store) -> float:
+    from trustmesh.config import get_settings
+
     hints = req.risk_hints or {}
-    if "trust_prior" in hints:
+    if get_settings().accept_client_trust_prior and "trust_prior" in hints:
         try:
             return max(0.0, min(1.0, float(hints["trust_prior"])))
         except (TypeError, ValueError):
@@ -92,6 +94,7 @@ def evaluate(
     run_verify_loop: bool = True,
     costly_override=None,
     verify_outcome: Optional[VerifyOutcome] = None,
+    persist: bool = True,
 ) -> EvaluateResponse:
     store = store or get_session_store()
     policy = policy or FastPathPolicy()
@@ -265,20 +268,23 @@ def evaluate(
             tool=tool,
             user_query=req.user_query,
         )
-        try:
-            from trustmesh.db.neon_bridge import mirror_ticket
+        from trustmesh.config import get_settings as _gs
 
-            mirror_ticket(
-                ticket_id=ticket_id,
-                session_id=req.session_id,
-                agent_id=req.agent_id,
-                reason=why[0] if why else "Escalated by TrustMesh",
-                confidence=conf.calibrated,
-                why_unsure=why,
-                tool=tool,
-            )
-        except Exception:
-            pass
+        if _gs().enable_legacy_neon_mirror:
+            try:
+                from trustmesh.db.neon_bridge import mirror_ticket
+
+                mirror_ticket(
+                    ticket_id=ticket_id,
+                    session_id=req.session_id,
+                    agent_id=req.agent_id,
+                    reason=why[0] if why else "Escalated by TrustMesh",
+                    confidence=conf.calibrated,
+                    why_unsure=why,
+                    tool=tool,
+                )
+            except Exception:
+                pass
 
     directive = _directive_for(
         route,
@@ -334,25 +340,59 @@ def evaluate(
         trust_card_id=trust_card_id,
         propagated_uncertainty=propagated,
     )
-    store.save_trust_card(trust_card_id=trust_card_id, req=req, response=response)
-    if req.evidence:
-        store.remember_evidence(req.session_id, list(req.evidence))
-    store.record_outcome(req.agent_id, route=route.value, allowed=directive.allow_tool)
-    get_audit_log().record(req=req, response=response)
-    try:
-        from trustmesh.db.neon_bridge import mirror_audit_certificate, mirror_trust_memory
-
-        mirror_trust_memory(
-            agent_id=req.agent_id,
-            tool_name=tool.name if tool else "evaluate",
-            route=route.value,
-            allowed=directive.allow_tool,
-            calibrated=conf.calibrated,
-        )
-        mirror_audit_certificate(req, response)
-    except Exception:
-        pass
+    if persist:
+        store.save_trust_card(trust_card_id=trust_card_id, req=req, response=response)
+        if req.evidence:
+            store.remember_evidence(req.session_id, list(req.evidence))
+        store.record_outcome(req.agent_id, route=route.value, allowed=directive.allow_tool)
+        get_audit_log().record(req=req, response=response)
+        _mirror_neon_background(req, response, tool)
     return response
+
+
+def _mirror_neon_background(req: EvaluateRequest, response: EvaluateResponse, tool) -> None:
+    from trustmesh.config import get_settings
+
+    if not get_settings().enable_legacy_neon_mirror:
+        return
+
+    def _run() -> None:
+        try:
+            from trustmesh.db.neon_bridge import mirror_audit_certificate, mirror_trust_memory
+
+            mirror_trust_memory(
+                agent_id=req.agent_id,
+                tool_name=tool.name if tool else "evaluate",
+                route=response.route.value,
+                allowed=response.directive.allow_tool,
+                calibrated=response.confidence.calibrated,
+            )
+            mirror_audit_certificate(req, response)
+        except Exception:
+            return
+
+    try:
+        import threading
+
+        threading.Thread(target=_run, daemon=True).start()
+    except Exception:
+        _run()
+
+
+def _needs_verifier_llm(req: EvaluateRequest, preliminary: EvaluateResponse, risk_tier: str) -> bool:
+    if preliminary.route != Route.VERIFY:
+        return False
+    if req.checkpoint not in {
+        Checkpoint.AFTER_MODEL,
+        Checkpoint.BEFORE_TOOL,
+        Checkpoint.BEFORE_MODEL,
+    }:
+        return False
+    if risk_tier in {"HIGH", "CRITICAL"}:
+        return True
+    if req.draft_answer and req.checkpoint == Checkpoint.AFTER_MODEL:
+        return True
+    return False
 
 
 async def evaluate_async(
@@ -368,16 +408,14 @@ async def evaluate_async(
     risk_tier = "LOW"
     if req.planned_tools:
         risk_tier = policy.tool_risk_tier(req.planned_tools[0].name)
-    costly = None
-    if relay is not None:
-        costly = await collect_costly_signals_async(req, risk_tier=risk_tier, relay=relay)
 
     preliminary = evaluate(
         req,
         store=store,
         policy=policy,
         run_verify_loop=False,
-        costly_override=costly,
+        costly_override=None,
+        persist=False,
     )
     if (
         not run_verify_loop
@@ -385,18 +423,39 @@ async def evaluate_async(
         or req.checkpoint
         not in {Checkpoint.AFTER_MODEL, Checkpoint.BEFORE_TOOL, Checkpoint.BEFORE_MODEL}
     ):
-        return preliminary
+        return evaluate(
+            req,
+            store=store,
+            policy=policy,
+            run_verify_loop=False,
+            costly_override=None,
+            persist=True,
+        )
+
+    costly = None
+    outcome = None
+    if relay is not None and _needs_verifier_llm(req, preliminary, risk_tier):
+        costly = await collect_costly_signals_async(req, risk_tier=risk_tier, relay=relay)
+        req2 = store.merge_request_evidence(req)
+        outcome = await run_bounded_verification_async(req2, relay)
+        return evaluate(
+            req2,
+            store=store,
+            policy=policy,
+            run_verify_loop=True,
+            costly_override=costly,
+            verify_outcome=outcome,
+            persist=True,
+        )
 
     req2 = store.merge_request_evidence(req)
-    if relay is not None:
-        outcome = await run_bounded_verification_async(req2, relay)
-    else:
-        outcome = run_bounded_verification(req2)
+    outcome = run_bounded_verification(req2)
     return evaluate(
         req2,
         store=store,
         policy=policy,
         run_verify_loop=True,
-        costly_override=costly,
+        costly_override=None,
         verify_outcome=outcome,
+        persist=True,
     )

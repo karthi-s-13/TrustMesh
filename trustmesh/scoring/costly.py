@@ -197,14 +197,36 @@ def collect_costly_signals(
     reasons = merge_unique(entropy.reasons, bidir.reasons)
     consistency = entropy.consistency
     se = entropy.semantic_entropy
+    contradiction = bidir.contradiction
+    evidence_bidir = bidir.evidence_bidir
+    should_verify = entropy.should_verify or bidir.should_verify
+
+    try:
+        from trustmesh.inspired.enrich import enrich_signals, inspired_enabled
+
+        if inspired_enabled():
+            samples = list(candidate_samples or [])
+            consistency, evidence_bidir, contradiction, _amb, extra = enrich_signals(
+                draft=req.draft_answer or "",
+                samples=samples,
+                consistency=consistency,
+                evidence_bidir=evidence_bidir,
+                contradiction=contradiction,
+            )
+            reasons = merge_unique(reasons, extra)
+            if contradiction >= 0.4 or consistency < 0.55:
+                should_verify = True
+    except Exception:
+        pass
+
     return CostlySignals(
         semantic_entropy=se,
         consistency=consistency,
-        evidence_bidir=bidir.evidence_bidir,
-        contradiction=bidir.contradiction,
+        evidence_bidir=evidence_bidir,
+        contradiction=contradiction,
         reasons=reasons,
         used_verifier_llm=False,
-        should_verify=entropy.should_verify or bidir.should_verify,
+        should_verify=should_verify,
     )
 
 

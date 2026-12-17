@@ -18,15 +18,18 @@ router = APIRouter(prefix="/v1", tags=["evaluate"])
 
 @router.post("/evaluate", response_model=EvaluateResponse)
 async def evaluate_endpoint(req: EvaluateRequest) -> EvaluateResponse:
+    """Fast path is always local (ms). Verifier LLM only for VERIFY + high risk/doubt."""
     settings = get_settings()
     store = get_session_store()
     use_relay = (
         not settings.force_heuristic_verify
         and bool(settings.get_gemini_keys() or settings.get_groq_keys())
     )
-    if not use_relay:
+    # Default: sync heuristics — milliseconds. Opt into LLM verify path only when needed.
+    if not use_relay or settings.prefer_fast_evaluate:
         return evaluate(req, store=store)
-    budget = max(28.0, float(settings.request_timeout_seconds) * 3.0)
+
+    budget = max(6.0, float(settings.request_timeout_seconds))
     try:
         return await asyncio.wait_for(
             evaluate_async(req, store=store, relay=get_relay_router()),

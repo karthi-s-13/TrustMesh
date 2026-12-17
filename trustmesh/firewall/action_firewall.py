@@ -73,7 +73,10 @@ def _execution_committed(tool_name: str, result: Any) -> str:
 
 def execute_guarded(req: ActionExecuteRequest) -> ActionExecuteResponse:
     store = get_session_store()
-    mode = (req.fail_mode or "fail_closed").lower()
+    # Client cannot choose fail_open/monitor for irreversible tools — always fail-closed.
+    requested = (req.fail_mode or "fail_closed").lower()
+    irreversible = req.tool_name in IRREVERSIBLE
+    mode = "fail_closed" if irreversible else requested
     try:
         gate = evaluate(
             EvaluateRequest(
@@ -88,7 +91,7 @@ def execute_guarded(req: ActionExecuteRequest) -> ActionExecuteResponse:
             store=store,
         )
     except Exception as exc:
-        if mode == "fail_open":
+        if mode == "fail_open" and not irreversible:
             result = execute_fintech_tool(req.tool_name, req.arguments)
             return ActionExecuteResponse(
                 allowed=True,
@@ -98,20 +101,22 @@ def execute_guarded(req: ActionExecuteRequest) -> ActionExecuteResponse:
                 decision_check="skipped",
                 execution_check=_execution_committed(req.tool_name, result),
             )
-        if mode == "monitor":
-            result = execute_fintech_tool(req.tool_name, req.arguments)
-            return ActionExecuteResponse(
-                allowed=True,
-                route="answer",
-                why_unsure=[f"monitor mode; evaluate error: {exc}"],
-                result=result,
-                decision_check="monitor",
-                execution_check=_execution_committed(req.tool_name, result),
-            )
         return ActionExecuteResponse(
             allowed=False,
             route="escalate",
             why_unsure=[f"fail_closed: evaluate unavailable ({exc})"],
+            decision_check="reject",
+            execution_check="not_attempted",
+        )
+
+    if requested == "monitor" and irreversible:
+        return ActionExecuteResponse(
+            allowed=False,
+            route=gate.route.value,
+            ticket_id=gate.directive.ticket_id,
+            trust_card_id=gate.trust_card_id,
+            why_unsure=gate.why_unsure
+            + ["monitor fail_mode ignored for irreversible tools; fail_closed enforced"],
             decision_check="reject",
             execution_check="not_attempted",
         )

@@ -16,12 +16,10 @@ router = APIRouter(tags=["health"])
 async def health() -> Dict[str, Any]:
     settings = get_settings()
     verifier_configured = bool(settings.get_gemini_keys() or settings.get_groq_keys())
-    if settings.use_in_memory_store:
-        store_backend = "memory"
-    elif settings.database_url:
-        store_backend = "postgres"
-    else:
-        store_backend = "sqlite"
+    from trustmesh.scoring.session_store import get_session_store_backend, get_session_store_error
+
+    store_backend = get_session_store_backend()
+    store_error = get_session_store_error()
     neon_legacy = False
     try:
         from trustmesh.db.neon_bridge import neon_store_connected
@@ -35,6 +33,7 @@ async def health() -> Dict[str, Any]:
         "service": "confidence_evaluation",
         "verifier_configured": verifier_configured,
         "store_backend": store_backend,
+        "store_error": store_error,
         "neon_legacy_tables": neon_legacy,
         "neon_branch": settings.neon_branch or None,
     }

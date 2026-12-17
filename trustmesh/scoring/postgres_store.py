@@ -88,7 +88,7 @@ class PostgresSessionStore:
             self._dsn,
             row_factory=dict_row,
             prepare_threshold=None,
-            connect_timeout=8,
+            connect_timeout=5,
         )
 
     def _init_db(self) -> None:

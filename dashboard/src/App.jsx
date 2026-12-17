@@ -1,80 +1,103 @@
-import { useEffect, useState } from "react";
-import { api } from "./api";
-import Admin from "./pages/Admin";
-import Console from "./pages/Console";
-import Docs from "./pages/Docs";
-import Install from "./pages/Install";
-import Lab from "./pages/Lab";
-import Landing from "./pages/Landing";
+import { useMemo, useState } from "react";
+import Shell from "./components/Shell";
+import ApiKeys from "./pages/ApiKeys";
+import Compare from "./pages/Compare";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import RunDetail from "./pages/RunDetail";
+import Runs from "./pages/Runs";
+import Setup from "./pages/Setup";
+import { clearSession, getUser } from "./lib/session";
 
-const PAGES = [
-  { id: "home", label: "Home" },
-  { id: "docs", label: "Docs" },
-  { id: "install", label: "Install" },
-  { id: "console", label: "Console" },
-  { id: "admin", label: "Admin" },
-  { id: "lab", label: "Lab" },
-];
+const TITLES = {
+  keys: "API keys",
+  setup: "Setup",
+  runs: "Runs",
+  run: "Run detail",
+  compare: "Before / after",
+};
 
 export default function App() {
   const [page, setPage] = useState("home");
-  const [health, setHealth] = useState(null);
+  const [runId, setRunId] = useState(null);
+  const [user, setUser] = useState(() => getUser());
 
-  useEffect(() => {
-    let alive = true;
-    api
-      .getHealth()
-      .then((h) => {
-        if (alive) setHealth(h);
-      })
-      .catch(() => {
-        if (alive) setHealth(null);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [page]);
+  const signedIn = Boolean(user);
 
-  return (
-    <div className="app">
-      <header className="nav">
-        <button
-          type="button"
-          className="nav-brand"
-          onClick={() => setPage("home")}
-        >
-          TrustMesh
-        </button>
-        <nav className="nav-links" aria-label="Primary">
-          {PAGES.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className={page === p.id ? "active" : ""}
-              onClick={() => setPage(p.id)}
-            >
-              {p.label}
-            </button>
-          ))}
-        </nav>
-        <div className="nav-status">
-          <span className={`dot ${health ? "on" : ""}`} />
-          {health
-            ? `${health.store_backend || "api"} · v${health.version}`
-            : "API offline"}
-        </div>
-      </header>
+  function navigate(next) {
+    if ((next === "keys" || next === "setup" || next === "runs") && !signedIn) {
+      setPage("login");
+      return;
+    }
+    if (next === "compare" && !signedIn) {
+      setPage("compare");
+      return;
+    }
+    setPage(next);
+  }
 
-      {page === "home" ? <Landing onNavigate={setPage} /> : null}
-      {page === "docs" ? <Docs /> : null}
-      {page === "install" ? <Install /> : null}
-      {page === "console" ? <Console /> : null}
-      {page === "admin" ? <Admin /> : null}
-      {page === "lab" ? <Lab /> : null}
+  function openRun(id) {
+    setRunId(id);
+    setPage("run");
+  }
 
-      <footer className="footer">
-        TrustMesh · Confidence Evaluation Service · Admin + Lab for operators
-      </footer>
-    </div>
+  function logout() {
+    clearSession();
+    setUser(null);
+    setPage("home");
+  }
+
+  const consolePage = useMemo(
+    () =>
+      ["keys", "setup", "runs", "run", "compare"].includes(page) &&
+      (signedIn || page === "compare"),
+    [page, signedIn],
   );
+
+  if (page === "home") {
+    return <Home onNavigate={navigate} signedIn={signedIn} />;
+  }
+  if (page === "login") {
+    return (
+      <Login
+        onNavigate={navigate}
+        onAuthed={(data) =>
+          setUser({ email: data.email, id: data.user_id || data.id })
+        }
+      />
+    );
+  }
+  if (page === "register") {
+    return (
+      <Register
+        onNavigate={navigate}
+        onAuthed={(data) =>
+          setUser({ email: data.email, id: data.user_id || data.id })
+        }
+      />
+    );
+  }
+
+  if (consolePage) {
+    return (
+      <Shell
+        page={page === "run" ? "runs" : page}
+        user={user || { email: "guest@judge.demo" }}
+        onNavigate={navigate}
+        onLogout={logout}
+        title={TITLES[page] || "Console"}
+      >
+        {page === "keys" ? <ApiKeys /> : null}
+        {page === "setup" ? <Setup /> : null}
+        {page === "runs" ? <Runs onOpenRun={openRun} /> : null}
+        {page === "run" ? (
+          <RunDetail runId={runId} onBack={() => navigate("runs")} />
+        ) : null}
+        {page === "compare" ? <Compare /> : null}
+      </Shell>
+    );
+  }
+
+  return <Home onNavigate={navigate} signedIn={signedIn} />;
 }

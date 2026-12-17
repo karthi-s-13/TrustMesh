@@ -9,22 +9,48 @@ Your organization keeps its own agent LLM and API keys. TrustMesh is called over
 
 ---
 
-## Quick start (Windows — tomorrow)
+## Install (orgs & agents — no clone)
 
-```powershell
-# From repo root, with .env already filled (DATABASE_URL + optional Gemini/Groq)
-.\scripts\start_tomorrow.ps1
+**Client / SDK** (call a hosted or self-hosted TrustMesh):
+
+```bash
+pip install "trustmesh @ git+https://github.com/karthi-s-13/TrustMesh.git"
+# set TRUSTMESH_URL=https://trustmesh.example.com
 ```
 
-Manual equivalent:
+**Operator (self-host the evaluate API):**
+
+```bash
+pip install "trustmesh[server] @ git+https://github.com/karthi-s-13/TrustMesh.git"
+trustmesh init
+# edit .env + trustmesh.policy.yaml
+trustmesh doctor
+trustmesh serve
+curl http://127.0.0.1:8080/health
+```
+
+Python hook client: `trustmesh.adapters.http_client.EvaluateClient`.
+
+Dashboard docs (Get Started → Installation) walk through pip, policy YAML, and the agent starter prompt. Cloning the repo is only for contributors.
+
+---
+
+## Quick start (contributors)
 
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python scripts/apply_neon_schema.py
-python scripts/smoke_ready.py
-uvicorn trustmesh.main:app --host 127.0.0.1 --port 8080
+pip install -e ".[server,dev]"
+# copy .env.example → .env and fill DATABASE_URL / optional verifier keys
+python scripts/apply_neon_schema.py   # if using Neon
+trustmesh doctor
+trustmesh serve
+```
+
+Windows helper (from repo root, with `.env` filled):
+
+```powershell
+.\scripts\start_tomorrow.ps1
 ```
 
 Dashboard (second terminal):
@@ -35,7 +61,7 @@ npm install
 npm run dev -- --port 5173
 ```
 
-Open `http://127.0.0.1:5173` → **Admin** (metrics) · **Lab** (Run all probes).
+Open `http://127.0.0.1:5173` → **Docs** · **Admin** · **Lab**.
 
 **Neon:** claimable project expires soon — run `neon claim accept lucky-bonus-20032140` before it dies, or keep `DATABASE_URL` valid.
 
@@ -53,13 +79,11 @@ Open `http://127.0.0.1:5173` → **Admin** (metrics) · **Lab** (Run all probes)
 | `GET /v1/audit`                 | Audit records + hash-chain status                                                  |
 | `GET /health`                   | Liveness + store backend + verifier configured?                                    |
 
-Python hook client: `trustmesh.adapters.http_client.EvaluateClient`.
-
 ---
 
 ## Frontend
 
-Landing, Docs, Install, Console, **Admin**, **Lab**. Set `VITE_TRUSTMESH_URL` if the API is not on `http://127.0.0.1:8080`.
+Landing, Docs (NeMo-style sidebar), Console, **Admin**, **Lab**. Set `VITE_TRUSTMESH_URL` if the API is not on `http://127.0.0.1:8080`.
 
 ---
 
@@ -81,7 +105,9 @@ Agent hooks for your teammate (no demo agent included):
 
 ```text
 spec.md                 # Product & engineering source of truth
+pyproject.toml          # pip package + trustmesh CLI
 trustmesh/
+  cli.py                # trustmesh serve | init | doctor
   api/                  # /v1/evaluate, tickets, actions
   contracts/            # Request/response models
   scoring/              # Fast path, costly signals, verify, propagation

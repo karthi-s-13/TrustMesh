@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -14,6 +15,7 @@ from trustmesh.contracts.evaluate import EvaluateRequest, PlannedTool
 from trustmesh.scoring.evidence_match import missing_required_evidence
 
 DEFAULT_POLICY_PATH = Path(__file__).resolve().parents[2] / "policies" / "fintech_policies.yaml"
+LOCAL_POLICY_PATH = Path("trustmesh.policy.yaml")
 
 
 @dataclass
@@ -29,8 +31,16 @@ class FastPathDecision:
     evidence_bidir: float = 1.0
 
 
+def resolve_policy_path(path: Optional[Path] = None) -> Path:
+    if path is not None:
+        return path
+    if LOCAL_POLICY_PATH.exists():
+        return LOCAL_POLICY_PATH
+    return DEFAULT_POLICY_PATH
+
+
 def load_policy_config(path: Optional[Path] = None) -> Dict[str, Any]:
-    target = path or DEFAULT_POLICY_PATH
+    target = resolve_policy_path(path)
     if not target.exists():
         return {"policy_id": "fintech_v1", "tools": {}, "contextual_safety": {}, "specialist_routing": {}}
     return dict(yaml.safe_load(target.read_text(encoding="utf-8")) or {})
@@ -128,9 +138,17 @@ class FastPathPolicy:
         max_amt = tool_cfg.get("max_autonomous_amount")
         if max_amt is None and tool.name in ("refund_payment", "issue_credit"):
             max_amt = settings.auto_refund_limit
-        if max_amt is not None:
-            amount = float(tool.arguments.get("amount", 0.0) or 0.0)
-            if amount > float(max_amt):
+        if max_amt is not None or tool.name in ("refund_payment", "issue_credit"):
+            raw_amt = tool.arguments.get("amount", 0.0)
+            try:
+                amount = float(raw_amt if raw_amt is not None else 0.0)
+            except (TypeError, ValueError):
+                amount = float("nan")
+            if not math.isfinite(amount) or amount < 0:
+                reasons.append(
+                    f"{tool.name} amount is invalid (non-finite or negative): {raw_amt!r}."
+                )
+            elif max_amt is not None and amount > float(max_amt):
                 reasons.append(
                     f"Amount ${amount:.2f} exceeds autonomous refund limit ${float(max_amt):.2f}."
                 )

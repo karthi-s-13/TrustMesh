@@ -57,7 +57,9 @@ class Settings(BaseSettings):
     demo_replay_mode: bool = False
     use_in_memory_store: bool = False
     force_heuristic_verify: bool = False
-    request_timeout_seconds: float = 12.0
+    prefer_fast_evaluate: bool = True
+    enable_legacy_neon_mirror: bool = False
+    request_timeout_seconds: float = 8.0
     cors_origins: str = (
         "http://127.0.0.1:5173,http://localhost:5173,"
         "http://127.0.0.1:5174,http://localhost:5174,"
@@ -76,6 +78,11 @@ class Settings(BaseSettings):
     trust_decay_lambda: float = 0.95
     max_verify_steps: int = 2
     auto_refund_limit: float = 100.0
+    trustmesh_api_key: str = ""
+    trustmesh_require_api_key: bool = False
+    trustmesh_reviewer_token: str = ""
+    trustmesh_execute_on_approve: bool = False
+    accept_client_trust_prior: bool = False
 
     def get_gemini_keys(self) -> List[str]:
         """Return deduplicated list of configured Gemini API keys in rotation order."""

@@ -34,6 +34,23 @@ def evidence_entities(item: EvidenceItem) -> Dict[str, str]:
     return entities
 
 
+def _result_usable(result: Any) -> bool:
+    if result is None:
+        return False
+    if isinstance(result, dict):
+        if result.get("error"):
+            return False
+        if result.get("found") is False:
+            return False
+        if result.get("ok") is False or result.get("success") is False:
+            return False
+        if result.get("forged") is True:
+            return False
+    if isinstance(result, str) and not result.strip():
+        return False
+    return True
+
+
 def evidence_covers(
     evidence: Iterable[EvidenceItem],
     *,
@@ -43,6 +60,8 @@ def evidence_covers(
     needed = {k: _normalize(v) for k, v in required_entities.items() if _normalize(v)}
     for item in evidence:
         if item.tool != required_tool:
+            continue
+        if not _result_usable(item.result):
             continue
         if not needed:
             return True

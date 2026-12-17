@@ -187,28 +187,56 @@ class InMemorySessionStore:
 
 
 _STORE = None
+_STORE_BACKEND = "unset"
+_STORE_ERROR: str | None = None
+
+
+def get_session_store_backend() -> str:
+    get_session_store()
+    return _STORE_BACKEND
+
+
+def get_session_store_error() -> str | None:
+    get_session_store()
+    return _STORE_ERROR
 
 
 def get_session_store():
-    global _STORE
+    global _STORE, _STORE_BACKEND, _STORE_ERROR
     if _STORE is not None:
         return _STORE
     from trustmesh.config import get_settings
 
     settings = get_settings()
+    _STORE_ERROR = None
     if settings.use_in_memory_store:
         _STORE = InMemorySessionStore()
-    elif settings.database_url:
-        from trustmesh.scoring.postgres_store import PostgresSessionStore
+        _STORE_BACKEND = "memory"
+        return _STORE
 
-        _STORE = PostgresSessionStore(settings.database_url)
-    else:
-        from trustmesh.scoring.sqlite_store import SqliteSessionStore
+    if settings.database_url:
+        try:
+            from trustmesh.scoring.postgres_store import PostgresSessionStore
 
-        _STORE = SqliteSessionStore()
+            _STORE = PostgresSessionStore(settings.database_url)
+            _STORE_BACKEND = "postgres"
+            return _STORE
+        except Exception as exc:
+            _STORE_ERROR = f"{exc.__class__.__name__}: {exc}"
+            print(
+                f"[trustmesh] Postgres unavailable ({_STORE_ERROR}); falling back to SQLite.",
+                flush=True,
+            )
+
+    from trustmesh.scoring.sqlite_store import SqliteSessionStore
+
+    _STORE = SqliteSessionStore()
+    _STORE_BACKEND = "sqlite"
     return _STORE
 
 
 def reset_session_store_for_tests(store=None) -> None:
-    global _STORE
+    global _STORE, _STORE_BACKEND, _STORE_ERROR
     _STORE = store if store is not None else InMemorySessionStore()
+    _STORE_BACKEND = "memory" if store is None else type(_STORE).__name__
+    _STORE_ERROR = None

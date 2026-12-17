@@ -15,16 +15,16 @@ export default function Landing({ onNavigate }) {
             <button
               className="btn btn-primary"
               type="button"
-              onClick={() => onNavigate("install")}
+              onClick={() => onNavigate("docs", { docId: "installation" })}
             >
-              Install the service
+              Get started (pip)
             </button>
             <button
               className="btn btn-ghost"
               type="button"
-              onClick={() => onNavigate("lab")}
+              onClick={() => onNavigate("docs", { docId: "overview" })}
             >
-              Open Lab
+              Read the docs
             </button>
           </div>
         </div>
@@ -33,9 +33,9 @@ export default function Landing({ onNavigate }) {
       <section className="section">
         <h2>One evaluate protocol. Four checkpoints.</h2>
         <p className="lead">
-          Keep your org LLM keys. TrustMesh scores answer, reasoning, and action
-          risk — and carries uncertainty forward so fragile early steps cannot
-          be laundered away.
+          Keep your org LLM keys. Install with pip, point{" "}
+          <code className="mono">TRUSTMESH_URL</code> at the service, and hook
+          evaluate into your agent loop.
         </p>
         <div className="feature-grid">
           <article className="feature">
@@ -55,8 +55,8 @@ export default function Landing({ onNavigate }) {
           <article className="feature">
             <h3>Operate with proof</h3>
             <p>
-              Admin metrics on Neon, hash-chained audit, and Lab probes that
-              assert each mechanism stage.
+              Admin metrics, hash-chained audit, and Lab probes that assert each
+              mechanism stage.
             </p>
           </article>
         </div>
@@ -64,16 +64,16 @@ export default function Landing({ onNavigate }) {
           <button
             className="btn btn-mint"
             type="button"
-            onClick={() => onNavigate("admin")}
+            onClick={() => onNavigate("docs", { docId: "installation" })}
           >
-            Open Admin
+            Installation
           </button>
           <button
             className="btn btn-quiet"
             type="button"
-            onClick={() => onNavigate("console")}
+            onClick={() => onNavigate("lab")}
           >
-            Live console
+            Open Lab
           </button>
         </div>
       </section>

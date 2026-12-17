@@ -10,8 +10,15 @@ from trustmesh.engines.audit import canonical_json, sha256_hex
 
 
 def neon_store_connected() -> bool:
-    store = get_store()
-    return bool(getattr(store, "_pg_conninfo", None))
+    try:
+        store = get_store()
+        if not getattr(store, "_pg_conninfo", None):
+            return False
+        with store._pg_connect() as conn:
+            conn.execute("select 1")
+        return True
+    except Exception:
+        return False
 
 
 def mirror_ticket(

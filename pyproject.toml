@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trustmesh"
+version = "0.2.0"
+description = "Confidence Evaluation Service for trust-aware AI agents"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "TrustMesh" }]
+keywords = ["agents", "confidence", "guardrails", "evaluation", "fastapi"]
+dependencies = [
+  "httpx>=0.28.0",
+  "pydantic>=2.10.0",
+]
+
+[project.optional-dependencies]
+client = [
+  "httpx>=0.28.0",
+  "pydantic>=2.10.0",
+]
+server = [
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.32.0",
+  "httpx>=0.28.0",
+  "pydantic>=2.10.0",
+  "pydantic-settings>=2.7.0",
+  "python-dotenv>=1.0.1",
+  "pyyaml>=6.0.2",
+  "psycopg[binary]>=3.2.0",
+  "openai>=1.60.0",
+]
+dev = [
+  "pytest>=8.3.0",
+  "pytest-asyncio>=0.25.0",
+]
+all = [
+  "trustmesh[server,dev]",
+]
+
+[project.scripts]
+trustmesh = "trustmesh.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/karthi-s-13/TrustMesh"
+Documentation = "https://github.com/karthi-s-13/TrustMesh#readme"
+Repository = "https://github.com/karthi-s-13/TrustMesh"
+
+[tool.setuptools.packages.find]
+include = ["trustmesh*"]
+
+[tool.setuptools.package-data]
+trustmesh = ["py.typed"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

@@ -92,7 +92,11 @@ def test_propagation_affects_later_step_generally():
     assert second.propagated_uncertainty >= first.propagated_uncertainty * 0.4
 
 
-def test_trust_prior_hint_is_honored():
+def test_trust_prior_hint_is_honored(monkeypatch):
+    from trustmesh.config import get_settings
+
+    monkeypatch.setenv("ACCEPT_CLIENT_TRUST_PRIOR", "true")
+    get_settings.cache_clear()
     store = InMemorySessionStore()
     low = evaluate(
         EvaluateRequest(
@@ -114,3 +118,4 @@ def test_trust_prior_hint_is_honored():
     )
     assert low.signals.trust_prior == 0.05
     assert high.signals.trust_prior == 0.95
+    get_settings.cache_clear()
