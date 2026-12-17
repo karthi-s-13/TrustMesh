@@ -1,8 +1,41 @@
 # TrustMesh — Detailed Technical Report (PPT Source)
 
 > **Purpose:** Low-level reference for rebuilding the presentation.  
-> **Aligned with:** current `trustmesh/` implementation, dashboard Docs, packaging, and hardening work as of Dec 2026.  
-> **Audience:** teammates preparing slides.
+> **Aligned with:** current `trustmesh/` implementation, dashboard Docs, packaging, PocketOS live evidence, and portal work as of 17 Dec 2026.  
+> **Audience:** teammates preparing slides.  
+> **Deck file:** [`TGB478_TG10 Internal Hackathon.pptx`](./TGB478_TG10%20Internal%20Hackathon.pptx) (≤12 slides, PID in filename).  
+> **Event:** Saveetha Engineering College / L&T TECHgium — Internal Presentation Round 2 (POC) — Fri 18 Dec 2026, 9:00 AM–3:00 PM IST · 7 min + 3 min Q&A.
+
+---
+
+## Round 2 rubric map (100 marks) → slides
+
+| Criterion                 | Marks | Slide        | Evidence to show                                                                                                                                                                      |
+| ------------------------- | ----: | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Challenge statement       |     8 | 2            | User = agent operators on irreversible actions; problem = overconfidence + laundering + text≠tool; targets = block unverified writes, clarify ambiguity, verify bait, 0-LLM fast path |
+| Proposed solution         |    13 | 3            | Evaluate service + 4 checkpoints; vs NeMo/Guardrails/Llama Guard; advantage = calibrated trajectory confidence + policy-first                                                         |
+| SWOT                      |     5 | 4            | S/W/O/T + risk reduction via fast-path default + fallback + fail-closed firewall                                                                                                      |
+| Implementation            |    15 | 5            | Architecture diagram + interaction + built list (API, SDK, portal, firewall, audit)                                                                                                   |
+| Testing and analysis      |    15 | 6            | Unit/adversarial + PocketOS evidence packs + honest gap (evaluate not on every PocketOS tool yet)                                                                                     |
+| POC demonstration         |    20 | 7 + **live** | Portal Live agent + Lab evaluate refund → escalate; backup DEMO.md / evidence folders                                                                                                 |
+| POC → MVP plan            |     7 | 8            | Gaps + M1–M5 milestones                                                                                                                                                               |
+| POC and MVP costs         |     5 | 9            | POC itemised + MVP monthly ballpark + fast-path cost assumption                                                                                                                       |
+| Results and conclusion    |     7 | 10           | What is proven + practical benefit + one limitation (M1 wiring)                                                                                                                       |
+| References, delivery, Q&A |     5 | 11–12        | Citations + finish ≤7 min; answer with Lab/Trust Card/evidence                                                                                                                        |
+
+**Speaker rule:** Prefer live demo over theory. If Wi-Fi fails, open a recorded `demo_*` evidence folder + Trust Card screenshot from Lab.
+
+### 7-minute timing (suggested)
+
+| Min       | Focus                                        |
+| --------- | -------------------------------------------- |
+| 0:00–0:40 | Title + challenge (user / problem / target)  |
+| 0:40–1:40 | Solution vs existing rails                   |
+| 1:40–2:10 | SWOT one-liners                              |
+| 2:10–3:10 | Architecture + what we built                 |
+| 3:10–4:00 | Testing numbers / evidence honesty           |
+| 4:00–6:20 | **Live POC** (portal + evaluate gate)        |
+| 6:20–7:00 | MVP, cost assumption, close + one limitation |
 
 ---
 
@@ -351,21 +384,22 @@ Hardening already applied from that audit: fail-closed irreversible firewall, us
 
 ---
 
-## 19. Suggested PPT outline
+## 19. Round 2 deck outline (shipped ≤12 slides)
 
-1. Problem — overconfidence, laundering, text vs tool
-2. Product — Confidence Evaluation Service + four checkpoints
-3. Architecture — agent loop, evaluate, optional verifier, firewall
-4. Fast path — policy / ambiguity / entity evidence / amount caps (0 LLM)
-5. Verify path — SE → bidirectional NLI → CoVe + **LLM budget table**
-6. Fusion math — risk R, Platt, τ, forced routes
-7. Propagation — inherited / propagated
-8. Competitive table — NeMo base + TrustMesh differentiation
-9. Policy onboarding — four questions per tool
-10. Demo scenarios 1–5
-11. Install — pip + `trustmesh serve` + Docs
-12. Evaluation — metrics, A/B, adversarial fuzz
-13. Roadmap — auth/tenancy, attested evidence, scale (from production audit)
+File: `docs/TGB478_TG10 Internal Hackathon.pptx`
+
+1. Title — TrustMesh · PID TGB478 · team
+2. Challenge statement — user / problem / measurable targets
+3. Proposed solution — design · vs NeMo/Guardrails/Llama Guard · advantage
+4. SWOT — one S/W/O/T + risk reduction
+5. Implementation — architecture · interaction · built PoC list
+6. Testing / analysis — setup · measured vs target · failures/limits
+7. POC demo — live sequence · core function · how to repeat
+8. POC → MVP — gaps · milestones M1–M5
+9. Costs — POC itemised · MVP estimate · main assumption
+10. Results & conclusion — proven · benefit · one limitation
+11. References
+12. Thank you / Q&A
 
 ---
 
