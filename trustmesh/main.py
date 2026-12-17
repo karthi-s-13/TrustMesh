@@ -13,6 +13,7 @@ from trustmesh.api import auth as auth_api
 from trustmesh.api import evaluate as evaluate_api
 from trustmesh.api import health as health_api
 from trustmesh.api import memory as memory_api
+from trustmesh.api import agent_live as agent_live_api
 from trustmesh.api import runs as runs_api
 from trustmesh.api import tickets as tickets_api
 
@@ -92,6 +93,14 @@ def create_app() -> FastAPI:
     app.include_router(memory_api.router)
     app.include_router(admin_api.router)
     app.include_router(runs_api.router)
+    app.include_router(agent_live_api.router)
+
+    try:
+        from trustmesh.db.neon_outbox import ensure_outbox_worker
+
+        ensure_outbox_worker()
+    except Exception:
+        pass
 
     return app
 

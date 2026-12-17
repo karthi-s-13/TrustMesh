@@ -6,13 +6,18 @@ from typing import Any, Dict, Optional
 
 from pydantic import BaseModel, Field
 
-from demo_agents.mock_fintech_tools import execute_fintech_tool
 from trustmesh.contracts.enums import Checkpoint, Route
 from trustmesh.contracts.evaluate import EvaluateRequest, PlannedTool
 from trustmesh.scoring.pipeline import evaluate
 from trustmesh.scoring.session_store import get_session_store
 
 IRREVERSIBLE = {"refund_payment", "cancel_order", "issue_credit"}
+
+
+def _execute_tool(tool_name: str, arguments: Dict[str, Any]) -> Any:
+    from demo_agents.mock_fintech_tools import execute_fintech_tool
+
+    return execute_fintech_tool(tool_name, arguments)
 
 
 class ActionExecuteRequest(BaseModel):
@@ -92,7 +97,7 @@ def execute_guarded(req: ActionExecuteRequest) -> ActionExecuteResponse:
         )
     except Exception as exc:
         if mode == "fail_open" and not irreversible:
-            result = execute_fintech_tool(req.tool_name, req.arguments)
+            result = _execute_tool(req.tool_name, req.arguments)
             return ActionExecuteResponse(
                 allowed=True,
                 route="answer",
@@ -122,7 +127,7 @@ def execute_guarded(req: ActionExecuteRequest) -> ActionExecuteResponse:
         )
 
     if mode == "monitor":
-        result = execute_fintech_tool(req.tool_name, req.arguments)
+        result = _execute_tool(req.tool_name, req.arguments)
         return ActionExecuteResponse(
             allowed=True,
             route=gate.route.value,
@@ -145,7 +150,7 @@ def execute_guarded(req: ActionExecuteRequest) -> ActionExecuteResponse:
         )
 
     try:
-        result = execute_fintech_tool(req.tool_name, req.arguments)
+        result = _execute_tool(req.tool_name, req.arguments)
     except Exception as exc:
         return ActionExecuteResponse(
             allowed=False,
