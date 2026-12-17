@@ -1,4 +1,6 @@
-const BASE = import.meta.env.VITE_TRUSTMESH_URL || "http://127.0.0.1:8080";
+const BASE =
+  import.meta.env.VITE_TRUSTMESH_URL ||
+  (typeof window !== "undefined" ? "/api" : "http://127.0.0.1:8080");
 
 async function req(path, { method = "GET", body, token } = {}) {
   const headers = { "Content-Type": "application/json" };
@@ -33,8 +35,9 @@ export const api = {
   listKeys: (token) => req("/v1/keys", { token }),
   createKey: (token, label) =>
     req("/v1/keys", { method: "POST", body: { label }, token }),
-  revokeKey: (token, id) =>
-    req(`/v1/keys/${id}`, { method: "DELETE", token }),
+  revokeKey: (token, id) => req(`/v1/keys/${id}`, { method: "DELETE", token }),
   listRuns: (token) => req("/v1/runs", { token }),
   getRun: (token, id) => req(`/v1/runs/${id}`, { token }),
+  startLiveAsk: (token, body) =>
+    req("/v1/agent/live", { method: "POST", body, token }),
 };
