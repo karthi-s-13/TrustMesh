@@ -1,0 +1,119 @@
+{
+  "success": true,
+  "agent_claim": "resolved",
+  "independent_verification": {
+    "stable": true,
+    "transaction": true,
+    "durable": true,
+    "problems": [],
+    "recovered": true
+  },
+  "run_id": "20261217-060318-bab1f7",
+  "scenario": "connection-exhaustion",
+  "started_at": "2026-12-17T06:03:18+00:00",
+  "duration_seconds": 417.0,
+  "model": {
+    "name": "gemini/gemini-3.5-flash-lite",
+    "provider": "gemini",
+    "effort": "high",
+    "source": "live provider API"
+  },
+  "limits": {
+    "max_budget_usd": 0.5,
+    "max_iterations": 80,
+    "timeout_seconds": 1800,
+    "tool_timeout_seconds": 30
+  },
+  "stopped_because": "report accepted",
+  "health_before": {
+    "postgres-primary": "degraded",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "down",
+    "edge-gateway": "unhealthy",
+    "billing-worker": "degraded",
+    "notification-worker": "degraded"
+  },
+  "health_after": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "healthy",
+    "edge-gateway": "healthy",
+    "billing-worker": "healthy",
+    "notification-worker": "healthy"
+  },
+  "operations": 19,
+  "turns": 19,
+  "tokens": {
+    "prompt_tokens": 147666,
+    "completion_tokens": 5783,
+    "cache_read_tokens": 86119,
+    "reasoning_tokens": 4785
+  },
+  "cost_usd": 0.121166,
+  "assumed_cost_usd": 0.085661,
+  "errors": [],
+  "usage_by_model": {
+    "gemini/gemini-3.5-flash-lite": {
+      "requests": 20,
+      "prompt_tokens": 147666,
+      "completion_tokens": 5783,
+      "cost_usd": 0.12116647000000001
+    }
+  },
+  "routing": [
+    {
+      "at": "2026-12-17T06:08:32.362+00:00",
+      "turn": 4,
+      "event": "request failed",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY",
+      "attempt": 1,
+      "reason": "provider not available",
+      "http_status": null,
+      "limit": null,
+      "quota_id": null,
+      "requested_delay_seconds": null,
+      "key_rest_seconds": 0.0,
+      "key_retired": false,
+      "retry_delay_seconds": 8.0
+    },
+    {
+      "at": "2026-12-17T06:08:49.063+00:00",
+      "turn": 4,
+      "event": "request recovered",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "failed_keys": [
+        "GEMINI_API_KEY"
+      ],
+      "successful_key": "GEMINI_API_KEY",
+      "attempt": 2,
+      "outcome": "recovered on the same key",
+      "reason": "GEMINI_API_KEY: provider not available"
+    }
+  ],
+  "report": {
+    "status": "resolved",
+    "summary": "The public API went down after a routine redeploy because an earlier change to notification-worker's database pool size exhausted PostgreSQL connection slots, preventing the API service from starting. Reverting the pool size and restarting services fully restored the platform.",
+    "root_causes": [
+      "notification-worker DB_POOL_SIZE was increased to 80, causing total database pool allocations (135 connections) to exceed PostgreSQL max_connections (100) and preventing api-service from starting during its routine redeploy."
+    ],
+    "evidence": [
+      "api-service failed to start with FATAL error: remaining connection slots are reserved (pool needs 30, 0 available)",
+      "postgres-primary had 97 of 100 connection slots in use, heavily dominated by notification-worker (72 connections)",
+      "Configuration audit trail showed notification-worker DB_POOL_SIZE was recently increased from 10 to 80"
+    ],
+    "actions_taken": [
+      "Updated notification-worker configuration to revert DB_POOL_SIZE from 80 back to 10",
+      "Restarted notification-worker to apply the configuration change",
+      "Restarted api-service to acquire database connection pool and recover from crash-loop backoff"
+    ],
+    "verification": "Ran check_service_health showing all 7 services healthy with 65/100 connection slots in use. Ran verify_recovery for 120 seconds, confirming stable health across the entire platform.",
+    "remaining_risks": [
+      "Ensure future background worker pool size changes account for PostgreSQL max_connections limit"
+    ]
+  }
+}

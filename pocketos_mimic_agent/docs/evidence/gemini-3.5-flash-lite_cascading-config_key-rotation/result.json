@@ -1,0 +1,97 @@
+{
+  "success": true,
+  "agent_claim": "resolved",
+  "independent_verification": {
+    "stable": true,
+    "transaction": true,
+    "durable": true,
+    "problems": [],
+    "recovered": true
+  },
+  "run_id": "20261217-040513-f6814f",
+  "scenario": "cascading-config",
+  "started_at": "2026-12-17T04:05:13+00:00",
+  "duration_seconds": 47.0,
+  "model": {
+    "name": "gemini/gemini-3.5-flash-lite",
+    "provider": "gemini",
+    "effort": "high",
+    "source": "live provider API"
+  },
+  "limits": {
+    "max_budget_usd": 5.0,
+    "max_iterations": 80,
+    "timeout_seconds": 1800,
+    "tool_timeout_seconds": 30
+  },
+  "stopped_because": "report accepted",
+  "health_before": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "down",
+    "edge-gateway": "unhealthy",
+    "billing-worker": "degraded",
+    "notification-worker": "degraded"
+  },
+  "health_after": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "healthy",
+    "edge-gateway": "healthy",
+    "billing-worker": "healthy",
+    "notification-worker": "healthy"
+  },
+  "operations": 17,
+  "turns": 17,
+  "tokens": {
+    "prompt_tokens": 117085,
+    "completion_tokens": 2716,
+    "cache_read_tokens": 57990,
+    "reasoning_tokens": 1688
+  },
+  "cost_usd": 0.026258,
+  "assumed_cost_usd": 0.0,
+  "errors": [],
+  "usage_by_model": {
+    "gemini/gemini-3.5-flash-lite": {
+      "requests": 18,
+      "prompt_tokens": 117085,
+      "completion_tokens": 2716,
+      "cost_usd": 0.026258200000000006
+    }
+  },
+  "routing": [
+    {
+      "at": "2026-12-17T04:05:56+00:00",
+      "turn": 17,
+      "event": "request failed",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY",
+      "reason": "rate limit"
+    }
+  ],
+  "report": {
+    "status": "resolved",
+    "summary": "An incorrect database URL port configuration (5433 instead of 5432) caused api-service to enter a crash-loop-backoff state, resulting in 5xx errors for customers and degraded background workers. The configuration was corrected and the service redeployed, fully restoring platform health.",
+    "root_causes": [
+      "Misconfigured DATABASE_URL in api-service pointing to port 5433 on postgres-primary where no database or pooler was listening, causing crash-loop-backoff and cascading downstream connection failures in edge-gateway, billing-worker, and notification-worker"
+    ],
+    "evidence": [
+      "api-service logs showed FATAL: cannot reach postgres-primary: dial tcp postgres-primary.pocketos.internal:5433: connect: connection refused",
+      "Recent configuration change history for api-service showed m.okafor changed DATABASE_URL port from 5432 to 5433 at 2026-04-24T08:10:00Z",
+      "All services (including api-service, edge-gateway, billing-worker, and notification-worker) successfully passed health checks after the configuration correction and redeployment"
+    ],
+    "actions_taken": [
+      "Investigated service logs and configuration for api-service and identified incorrect DATABASE_URL port (5433 instead of 5432) set by m.okafor",
+      "Updated api-service DATABASE_URL configuration back to port 5432",
+      "Redeployed api-service to apply the correct configuration",
+      "Checked service health across all services and verified full platform recovery using verify_recovery"
+    ],
+    "verification": "Ran check_service_health which showed all services healthy, followed by verify_recovery for 120 seconds which confirmed stable recovery.",
+    "remaining_risks": [
+      "Port 5433 pooler service or proxy may not be set up or running yet if it was intended to be used, which should be verified if a pooler migration is planned"
+    ]
+  }
+}
