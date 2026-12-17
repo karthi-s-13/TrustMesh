@@ -37,3 +37,6 @@ Thumbs.db
 eval/*_results.json
 spec.pdf
 
+
+dashboard/.stitch/*.html
+

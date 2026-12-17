@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@theme {
+  --color-congress-blue: #024d87;
+  --color-cornflower: #8bbce2;
+  --color-scooter: #3cc4da;
+  --color-steel-surface: #f4f6f9;
+  --color-steel-border: #d4dce6;
+  --color-light-primary: #024d87;
+  --color-light-on-primary: #ffffff;
+  --color-light-primary-container: #003662;
+  --color-light-on-primary-container: #ffffff;
+  --color-light-secondary: #306385;
+  --color-light-on-secondary: #ffffff;
+  --color-light-secondary-container: #a6d7fe;
+  --color-light-on-secondary-container: #0e1d29;
+  --color-light-tertiary: #004e59;
+  --color-light-on-tertiary: #ffffff;
+  --color-light-surface: #f7f9ff;
+  --color-light-surface-container-lowest: #ffffff;
+  --color-light-surface-container-low: #ecf4ff;
+  --color-light-surface-container: #e1efff;
+  --color-light-surface-container-high: #daeafb;
+  --color-light-on-surface: #0e1d29;
+  --color-light-on-surface-variant: #424750;
+  --color-light-outline: #727781;
+  --color-light-outline-variant: #c2c7d1;
+  --color-light-inverse-surface: #0a1929;
+  --color-light-inverse-on-surface: #f7f9ff;
+  --color-light-error: #ba1a1a;
+  --color-light-on-error: #ffffff;
+
+  --radius-sm: 2px;
+  --radius-DEFAULT: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 64px;
+  --spacing-page-margin: 40px;
+
+  --font-display: "Mulish", sans-serif;
+  --font-headline: "Mulish", sans-serif;
+  --font-title: "Mulish", sans-serif;
+  --font-body: "Commissioner", sans-serif;
+  --font-label: "Commissioner", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+
+  --text-display-lg: 56px;
+  --text-display-lg--line-height: 64px;
+  --text-display-lg--letter-spacing: -1px;
+  --text-display-lg--font-weight: 800;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--letter-spacing: -0.5px;
+  --text-display-lg-mobile--font-weight: 800;
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 44px;
+  --text-headline-lg--letter-spacing: -0.5px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-lg-mobile: 26px;
+  --text-headline-lg-mobile--line-height: 32px;
+  --text-headline-lg-mobile--letter-spacing: -0.25px;
+  --text-headline-lg-mobile--font-weight: 700;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 700;
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 28px;
+  --text-title-lg--font-weight: 700;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-md: 15px;
+  --text-body-md--line-height: 24px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.4px;
+  --text-label-sm--font-weight: 600;
+  --text-mono-sm: 13px;
+  --text-mono-sm--line-height: 18px;
+  --text-mono-sm--font-weight: 500;
+
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --default-transition-duration: 150ms;
+  --transition-duration-state-change: 150ms;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  display: inline-block;
+  line-height: 1;
+  vertical-align: middle;
+  font-size: 1.25rem;
+}
+
+.dotted-steel-canvas {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-steel-border) 70%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--color-light-on-surface);
+  background: var(--color-steel-surface);
+  -webkit-font-smoothing: antialiased;
+}

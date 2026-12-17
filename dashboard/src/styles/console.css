@@ -1,28 +1,33 @@
 :root {
-  --bg: #f6f5f2;
+  --congress-blue: #024d87;
+  --cornflower: #8bbce2;
+  --scooter: #3cc4da;
+  --steel-surface: #f4f6f9;
+  --steel-border: #d4dce6;
+  --bg: #f7f9ff;
   --bg-elev: #ffffff;
-  --ink: #121412;
-  --ink-2: #3d433d;
-  --ink-3: #6b736b;
-  --line: #e2e0d8;
-  --line-strong: #c8c5ba;
-  --accent: #0f6e56;
-  --accent-soft: #e6f4ef;
-  --accent-ink: #0a4d3c;
+  --ink: #0e1d29;
+  --ink-2: #424750;
+  --ink-3: #727781;
+  --line: #c2c7d1;
+  --line-strong: #d4dce6;
+  --accent: #024d87;
+  --accent-soft: #ecf4ff;
+  --accent-ink: #003662;
   --warn: #9a6700;
   --warn-soft: #fff6e0;
-  --danger: #b42318;
-  --danger-soft: #fef3f2;
+  --danger: #ba1a1a;
+  --danger-soft: #ffdad6;
   --ok: #067647;
   --ok-soft: #ecfdf3;
-  --rail: #0f1410;
-  --rail-ink: #d7ddd6;
-  --rail-muted: #8a9388;
-  --font-ui: "DM Sans", sans-serif;
-  --font-display: "Syne", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --radius: 10px;
-  --shadow: 0 1px 0 rgba(18, 20, 18, 0.04), 0 8px 24px rgba(18, 20, 18, 0.04);
+  --rail: #0a1929;
+  --rail-ink: #f7f9ff;
+  --rail-muted: #8bbce2;
+  --font-ui: "Commissioner", sans-serif;
+  --font-display: "Mulish", sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, monospace;
+  --radius: 4px;
+  --shadow: 0 0 0 1px var(--steel-border);
 }
 
 *,
@@ -68,10 +73,16 @@ a:hover {
   display: grid;
   min-height: 100vh;
   grid-template-columns: 240px 1fr;
+  transition: grid-template-columns 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.app-shell.rail-collapsed {
+  grid-template-columns: 64px 1fr;
 }
 
 @media (max-width: 900px) {
-  .app-shell {
+  .app-shell,
+  .app-shell.rail-collapsed {
     grid-template-columns: 1fr;
   }
 }
@@ -79,10 +90,18 @@ a:hover {
 .rail {
   background: var(--rail);
   color: var(--rail-ink);
-  padding: 1.25rem 1rem 2rem;
+  padding: 1.25rem 0.75rem 2rem;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
+  overflow: hidden;
+}
+
+.rail-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.35rem;
 }
 
 .rail-brand {
@@ -96,9 +115,29 @@ a:hover {
   text-align: left;
   cursor: pointer;
   padding: 0.25rem 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
 }
 
-.rail-brand span {
+.rail-brand-mark {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.rail-brand-copy {
+  min-width: 0;
+}
+
+.rail-brand-copy span {
   display: block;
   margin-top: 0.2rem;
   font-family: var(--font-ui);
@@ -108,10 +147,32 @@ a:hover {
   letter-spacing: 0.02em;
 }
 
+.rail-collapse {
+  border: 0;
+  background: transparent;
+  color: var(--rail-muted);
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rail-collapse:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
 .rail-nav {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
 }
 
 .rail-label {
@@ -132,12 +193,90 @@ a:hover {
   border-radius: 8px;
   cursor: pointer;
   font-size: 0.92rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
 }
 
 .rail-nav button:hover,
 .rail-nav button.active {
+  background: rgba(139, 188, 226, 0.14);
+  color: #fff;
+}
+
+.rail-nav button.active {
+  box-shadow: inset 2px 0 0 var(--cornflower);
+}
+
+.rail-new {
+  font-weight: 600;
+  background: var(--congress-blue) !important;
+  color: #fff !important;
+}
+
+.rail-new:hover {
+  background: var(--accent-ink) !important;
+}
+
+.rail-ico {
+  width: 1.25rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.rail-copy {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rail-chats-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin: 0.85rem 0.35rem 0.25rem;
+}
+
+.rail-search-toggle {
+  width: 1.75rem !important;
+  height: 1.75rem !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  color: var(--rail-muted) !important;
+}
+
+.rail-search-field {
+  margin: 0 0.35rem 0.35rem;
+}
+
+.rail-search-field input {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.08);
   color: #fff;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.rail-search-field input::placeholder {
+  color: var(--rail-muted);
+}
+
+.rail-recents {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.rail-empty {
+  padding: 0.45rem 0.65rem;
+  font-size: 0.75rem;
+  color: var(--rail-muted);
 }
 
 .rail-foot {
@@ -146,6 +285,30 @@ a:hover {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 0.8rem;
   color: var(--rail-muted);
+}
+
+.app-shell.rail-collapsed .rail-brand-copy,
+.app-shell.rail-collapsed .rail-copy,
+.app-shell.rail-collapsed .rail-label,
+.app-shell.rail-collapsed .rail-chats-head,
+.app-shell.rail-collapsed .rail-search-field,
+.app-shell.rail-collapsed .rail-recents,
+.app-shell.rail-collapsed .rail-foot .row-actions {
+  display: none;
+}
+
+.app-shell.rail-collapsed .rail-nav button {
+  justify-content: center;
+  padding: 0.55rem;
+}
+
+.app-shell.rail-collapsed .rail-brand {
+  padding: 0.25rem;
+}
+
+.app-shell.rail-collapsed .rail-foot {
+  text-align: center;
+  padding: 0.5rem 0.25rem;
 }
 
 .main {
@@ -160,8 +323,8 @@ a:hover {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.9rem 1.5rem;
-  border-bottom: 1px solid var(--line);
-  background: rgba(246, 245, 242, 0.9);
+  border-bottom: 1px solid var(--steel-border);
+  background: rgba(247, 249, 255, 0.92);
   backdrop-filter: blur(8px);
   position: sticky;
   top: 0;
@@ -200,7 +363,7 @@ a:hover {
 
 .panel {
   background: var(--bg-elev);
-  border: 1px solid var(--line);
+  border: 1px solid var(--steel-border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
@@ -215,7 +378,7 @@ a:hover {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.95rem 1.25rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--steel-border);
 }
 
 .panel-head h2 {
@@ -235,7 +398,10 @@ a:hover {
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .btn:disabled {
@@ -244,31 +410,37 @@ a:hover {
 }
 
 .btn-primary {
-  background: var(--ink);
+  background: var(--congress-blue);
   color: #fff;
+  border-color: var(--congress-blue);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #000;
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
 }
 
 .btn-accent {
-  background: var(--accent);
+  background: var(--congress-blue);
   color: #fff;
+  border-color: var(--congress-blue);
 }
 
 .btn-accent:hover:not(:disabled) {
   background: var(--accent-ink);
+  border-color: var(--accent-ink);
 }
 
 .btn-ghost {
   background: transparent;
-  border-color: var(--line-strong);
+  border-color: var(--steel-border);
   color: var(--ink);
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: var(--bg);
+  background: var(--steel-surface);
+  color: var(--congress-blue);
+  border-color: var(--congress-blue);
 }
 
 .btn-danger {
@@ -295,8 +467,8 @@ a:hover {
 }
 
 .field input {
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border: 1px solid var(--steel-border);
+  border-radius: var(--radius);
   padding: 0.65rem 0.75rem;
   background: #fff;
   color: var(--ink);
@@ -304,7 +476,7 @@ a:hover {
 
 .field input:focus {
   outline: 2px solid var(--accent-soft);
-  border-color: var(--accent);
+  border-color: var(--congress-blue);
 }
 
 .auth-wrap {
@@ -312,26 +484,39 @@ a:hover {
   display: grid;
   place-items: center;
   padding: 2rem 1rem;
-  background:
-    radial-gradient(900px 400px at 10% -10%, #d9efe6 0%, transparent 55%),
-    radial-gradient(700px 360px at 100% 0%, #efe9d8 0%, transparent 50%),
-    var(--bg);
+  background: var(--steel-surface);
 }
 
 .auth-card {
   width: min(420px, 100%);
   background: var(--bg-elev);
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border: 1px solid var(--steel-border);
+  border-radius: var(--radius);
   padding: 1.75rem;
   box-shadow: var(--shadow);
+}
+
+.auth-brand {
+  display: block;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--congress-blue);
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  text-align: left;
 }
 
 .auth-card h1 {
   margin: 0 0 0.35rem;
   font-family: var(--font-display);
   font-size: 1.6rem;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
+  color: var(--ink);
 }
 
 .auth-card p {
@@ -604,25 +789,31 @@ a:hover {
 
 .home-hero {
   min-height: 100vh;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  background:
-    linear-gradient(180deg, rgba(15, 110, 86, 0.08), transparent 40%),
-    var(--bg);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
 }
 
 .home-nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.1rem 1.5rem;
+  gap: 1rem;
+  padding: 0 2.5rem;
+  height: 4rem;
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--steel-border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }
 
 .home-nav .brand {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.2rem;
-  letter-spacing: -0.04em;
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: var(--congress-blue);
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -634,28 +825,145 @@ a:hover {
 }
 
 .home-main {
-  display: grid;
-  align-content: center;
-  gap: 1rem;
-  padding: 2rem 1.5rem 4rem;
-  max-width: 760px;
-  margin: 0 auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
-.home-main h1 {
+.home-hero-band {
+  background: var(--rail);
+  color: var(--rail-ink);
+  border-bottom: 1px solid var(--steel-border);
+  padding: 4.5rem 2.5rem 5rem;
+}
+
+.home-hero-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.home-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cornflower);
+}
+
+.home-hero-band h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.2rem, 5vw, 3.4rem);
-  letter-spacing: -0.05em;
-  line-height: 1.05;
+  font-weight: 800;
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  max-width: 16ch;
+  color: #fff;
 }
 
-.home-main p {
+.home-hero-band p {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: rgba(247, 249, 255, 0.78);
+  max-width: 52ch;
+}
+
+.home-sectors {
+  background: var(--steel-surface);
+  padding: 4rem 2.5rem;
+}
+
+.home-sectors-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .home-nav,
+  .home-hero-band,
+  .home-sectors,
+  .home-foot {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  .home-sectors-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+.home-sector {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  text-align: left;
+  background: var(--bg-elev);
+  border: 1px solid var(--steel-border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease-out,
+    transform 150ms ease-out;
+}
+
+.home-sector:hover {
+  border-color: var(--congress-blue);
+  transform: translateY(-2px);
+}
+
+.home-sector-index {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--congress-blue);
+}
+
+.home-sector h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.home-sector p {
+  margin: 0;
   color: var(--ink-2);
-  max-width: 48ch;
+  font-size: 0.95rem;
   line-height: 1.5;
+  flex: 1;
+}
+
+.home-sector span {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--congress-blue);
+}
+
+.home-foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 2.5rem;
+  border-top: 1px solid var(--steel-border);
+  background: var(--bg-elev);
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+
+.home-foot strong {
+  color: var(--congress-blue);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
 }
 
 .flash {
