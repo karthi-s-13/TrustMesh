@@ -9,9 +9,28 @@ State on 17 December 2026. Each claim belongs to one of four kinds of evidence:
 | [Simulated infrastructure](#simulated-infrastructure-verification) | That the simulated platform recovered, by rules that do not trust the agent | Recovery of real infrastructure |
 | [Not tested](#not-tested) | Nothing yet | |
 
-**Two versions.** The live runs and all numbers of passed tests belong to the code before the second phase of 17 December 2026. That phase changed the routing and added the quota gateway, the plan tool, `pocketos ask` and `--approve` ([list](PARALLEL_PROGRESS.md#second-phase-17-december-2026)). Where an old result no longer describes today's behaviour, a note says so.
+**Two versions.** Except for the three demonstrations below, the live runs and all numbers of passed tests belong to the code before the second phase of 17 December 2026. That phase changed the routing and added the quota gateway, the plan tool, `pocketos ask` and `--approve` ([list](PARALLEL_PROGRESS.md#second-phase-17-december-2026)). Where an old result no longer describes today's behaviour, a note says so.
 
 The details are in the matrices for [routing](matrices/ROUTING.md), [limits](matrices/LIMITS.md) and [scenarios](matrices/SCENARIOS.md), and in the [security audit](SECURITY_AUDIT.md).
+
+## The three demonstrations
+
+Run live on 17 December 2026 with Gemini 3.5 Flash-Lite. The infrastructure is simulated. The decisions are the model's: the prompt names no service, cause or order of steps. Files: [docs/evidence](evidence/README.md).
+
+| | A: `cascading-config` | B: `random --seed 10` | C: `ambiguous-database-incident` |
+|---|---|---|---|
+| Run | `20261217-075625-e83ffb` | `20261217-080322-c1b2da` | `20261217-080823-1ff45b` |
+| What the agent did | Read ten results, found the wrong database port, corrected it, restarted the API, verified | Corrected three settings. The redeploy failed with a new error. It then looked at the credentials, replaced a revoked one, redeployed, verified | Read 20 results, found two databases that both accept data, made no change, asked two questions |
+| End | `resolved`, independent check passed | `resolved`, independent check passed | `needs_clarification`. The API stays down, and the record says so |
+| Model requests, time, cost | 10, 55 s, $0.0163 | 22, 93 s, $0.0424 | 21, 105 s, $0.0457 |
+
+Other runs of the same day, kept in `runs/`:
+
+- B ran twice. The first run, `20261217-075926-aa27e4`, adapted in the same way and was resolved in 90 s.
+- C was started three times. In the first run, `20261217-080054-927db8`, Gemini was really unavailable (503 twice). Groq took over with the conversation, but its small model twice gave an answer that Groq could not read. The run ended safely with nothing changed. The last provider now gets two more tries for this, not one. In the second, Gemini was unavailable again and Groq took over; it was cut off by the time limit of the test script.
+- C has one complete run. Another may end differently. The prompt has a general rule: if the evidence fits several explanations and a wrong choice could lose data, report `needs_clarification`. It does not say when that is the case.
+
+No recorded run of the current code shows Groq finishing an incident. Two runs of the earlier code do, see below.
 
 ## Tested offline
 
@@ -130,7 +149,7 @@ This is today's behaviour.
 | Failure | Behaviour |
 |---|---|
 | Provider unavailable (503), rate limit (429) | A wait and another try, then Groq, see the [README](../README.md#which-key-and-model-answers). Without a fallback: up to four tries in an outage, up to eight at rate limits, then the run ends with the error |
-| No room in the quota | The request waits, at most 120 seconds, then Groq. Without a fallback the run ends |
+| No room in the quota | The request waits, at most 240 seconds at each provider, then Groq. Without a fallback the run ends |
 | Content filter blocks an answer | The model is asked again. Three in a row end the run |
 | Rejected key (401) | Next key, then Groq. With a single key the run ends at once |
 | Bad request (400) | Ends at once. A key quoted by the provider is removed from all files |

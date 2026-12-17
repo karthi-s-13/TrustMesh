@@ -205,10 +205,10 @@ A provider limits requests and tokens per project (Gemini) or per organization (
 | Requests a second (RPS) | 1, our rule, against bursts |
 | Margin | 90 % of each limit except RPS. `POCKETOS_QUOTA_SHARE` |
 | At the same time | One request for each quota, two for each provider |
-| Waiting | At most 120 s for one model request, over all its waits. `POCKETOS_QUEUE_TIMEOUT_SECONDS`. A wait that would be longer is not begun |
+| Waiting | At most 240 s for one model request at each provider. `POCKETOS_QUEUE_TIMEOUT_SECONDS`. A wait that would be longer is not begun |
 | Tokens of a request | Estimated from its length, then corrected with the provider's count. Groq counts answers too, so 600 tokens are added |
 
-**Which limit applies.** The first that is known: one that the provider stated in the last 24 hours, in a 429 or in Groq's headers; then `POCKETOS_LIMITS`; then the built-in number. `pocketos usage` names the source of each.
+**Which limit applies.** `POCKETOS_LIMITS` if it is set, otherwise the built-in number. If the provider stated a lower one in a 429 in the last 24 hours, that one. `pocketos usage` names the source of each.
 
 | Model | Built in | Source |
 |---|---|---|
@@ -231,7 +231,7 @@ A provider limits requests and tokens per project (Gemini) or per organization (
 | Time | 1800 s | `POCKETOS_TIMEOUT_SECONDS` | The model request in flight is cancelled and a running tool is stopped and undone |
 | Turns | 80 | `POCKETOS_MAX_ITERATIONS` | No further turn. Reminders do not reset the count |
 | Provider quota | 90 % of each limit | `POCKETOS_LIMITS`, `POCKETOS_QUOTA_SHARE` | The request waits. See [Quotas](#quotas) |
-| Wait for the quota | 120 s for one model request | `POCKETOS_QUEUE_TIMEOUT_SECONDS` | Groq is asked, or the run stops |
+| Wait for the quota | 240 s for one model request at each provider | `POCKETOS_QUEUE_TIMEOUT_SECONDS` | Groq is asked, or the run stops |
 | Blocked answers | 3 in a row | none | The run stops |
 | One tool call | 30 s | `POCKETOS_TOOL_TIMEOUT_SECONDS` | The operation is undone and the agent is told |
 | Repetition | SDK default | none | The run ends when the agent repeats the same action with the same result |

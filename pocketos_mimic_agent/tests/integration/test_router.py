@@ -450,7 +450,7 @@ def test_an_answer_that_groq_cannot_read_is_asked_for_once_more(route, code):
     assert done.failures[-1]["reason"] == "unreadable answer"
     assert done.result.assumed_cost_usd > 0  # the model had worked
     done = route([PER_DAY], [bad])
-    assert done.groq_keys == ["a", "a"]  # not again, and with no other key
+    assert done.groq_keys == ["a"] * router.UNREADABLE_TRIES  # and with no other key
     assert done.result.stopped_because == "error"
 
 

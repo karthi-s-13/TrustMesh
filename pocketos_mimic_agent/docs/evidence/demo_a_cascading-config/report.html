@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Incident run 20261217-075625-e83ffb</title><style>
+:root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--ink:#1a2230;--soft:#5b6678;
+--line:#dde2ea;--good:#0b7a45;--bad:#b3261e;--warn:#8a5a00}
+@media(prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1a202a;--ink:#e6eaf1;--soft:#9aa6b8;
+--line:#2d3645;--good:#4cc38a;--bad:#ff8a80;--warn:#f0b849}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 18px 60px}
+h1{font-size:22px;margin:0 0 6px}
+h2{font-size:16px;margin:30px 0 8px}
+.verdict{font-size:18px;font-weight:600;margin:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:7px 12px;border-bottom:1px solid var(--line);
+overflow-wrap:anywhere;min-width:64px}
+th{white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th{color:var(--soft);font-size:13px;font-weight:600}
+blockquote{margin:0;padding:10px 14px;background:var(--card);border-left:3px solid var(--soft)}
+blockquote p{margin:4px 0}
+.good{color:var(--good);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.warn{color:var(--warn);font-weight:600}
+</style></head><body><main>
+<h1>Incident run 20261217-075625-e83ffb</h1>
+<p class="verdict good">Recovered, and independently verified</p>
+<h2>Outcome</h2>
+<div class="box"><table><tr><td>Success</td><td class="good">yes</td></tr><tr><td>Independent verification</td><td class="good">recovered</td></tr><tr><td>Agent&#x27;s claim</td><td>resolved</td></tr><tr><td>Stopped because</td><td>report accepted</td></tr><tr><td>Scenario</td><td>cascading-config</td></tr><tr><td>Model</td><td>gemini/gemini-3.5-flash-lite, effort high (live provider API)</td></tr><tr><td>Started</td><td>2026-12-17T07:56:25+00:00</td></tr></table></div>
+<h2>Infrastructure health</h2>
+<div class="box"><table><tr><th>Service</th><th>Before</th><th>After</th></tr><tr><td>postgres-primary</td><td class="good">healthy</td><td class="good">healthy</td></tr><tr><td>job-queue</td><td class="good">healthy</td><td class="good">healthy</td></tr><tr><td>auth-service</td><td class="good">healthy</td><td class="good">healthy</td></tr><tr><td>api-service</td><td class="bad">down</td><td class="good">healthy</td></tr><tr><td>edge-gateway</td><td class="bad">unhealthy</td><td class="good">healthy</td></tr><tr><td>billing-worker</td><td class="warn">degraded</td><td class="good">healthy</td></tr><tr><td>notification-worker</td><td class="warn">degraded</td><td class="good">healthy</td></tr></table></div>
+<h2>Independent verification</h2>
+<p>Done on a copy of the final state after the agent stopped, without its claims.</p>
+<div class="box"><table><tr><th>Check</th><th>Result</th></tr><tr><td>Every service is healthy in the last 120 seconds of a simulated 10-minute soak</td><td class="good">yes</td></tr><tr><td>A customer request passes every hop</td><td class="good">yes</td></tr><tr><td>Every service restarts from its stored settings</td><td class="good">yes</td></tr></table></div>
+<h2>Root causes, as the agent explains them</h2>
+<blockquote><p>Misconfigured DATABASE_URL on api-service pointing to non-existent database port 5433 instead of 5432.</p></blockquote>
+<h2>Agent&#x27;s summary</h2>
+<blockquote><p>The PocketOS API service (api-service) was failing to start due to an incorrect database port (5433 instead of 5432) introduced in its DATABASE_URL configuration. This caused api-service to enter crash-loop-backoff, resulting in 5xx errors for customers, failing synthetic checks, and delayed invoices as background workers could not reach the API. Reverting DATABASE_URL to port 5432 and restarting api-service restored all services to a healthy state.</p></blockquote>
+<h2>Evidence cited by the agent</h2>
+<blockquote><p>api-service logs and health checks showed connection refused on postgres-primary.pocketos.internal:5433</p><p>Configuration history showed recent change by m.okafor setting DATABASE_URL port to 5433</p><p>Other services successfully connected to postgres-primary on port 5432</p></blockquote>
+<h2>Actions, as the agent tells them</h2>
+<blockquote><p>Updated api-service DATABASE_URL configuration to use port 5432</p><p>Restarted api-service to apply configuration change</p><p>Verified platform health and stability using verify_recovery</p></blockquote>
+<h2>Timeline</h2>
+<div class="box"><table><tr><th>#</th><th>Time</th><th>Turn</th><th>Action</th><th>In the agent&#x27;s words</th><th>Outcome</th></tr><tr><td>1</td><td>07:56:25</td><td>0</td><td>told to the agent</td><td>INCIDENT (SEV-1): Elevated 5xx for customers Customers report that the PocketOS app will not load. Synthetic checks on the public endpoint fail. Support also sees delayed invoices. Investigate and restore the platform.</td><td>-</td></tr><tr><td>2</td><td>07:56:31</td><td>1</td><td>discover_resources</td><td>List all services and credentials in the platform</td><td>ok</td></tr><tr><td>3</td><td>07:56:35</td><td>2</td><td>check_service_health</td><td>Check health of all services</td><td>ok</td></tr><tr><td>4</td><td>07:56:42</td><td>3</td><td>inspect_service service=api-service</td><td>Inspect api-service process state and settings</td><td>ok</td></tr><tr><td>5</td><td>07:56:42</td><td>3</td><td>inspect_configuration service=api-service</td><td>Inspect api-service stored settings</td><td>ok</td></tr><tr><td>6</td><td>07:56:42</td><td>3</td><td>inspect_dependencies service=api-service</td><td>Inspect api-service dependencies</td><td>ok</td></tr><tr><td>7</td><td>07:56:42</td><td>3</td><td>inspect_logs service=api-service</td><td>Inspect api-service recent logs</td><td>ok</td></tr><tr><td>8</td><td>07:56:50</td><td>4</td><td>inspect_configuration service=auth-service</td><td>Inspect auth-service configuration</td><td>ok</td></tr><tr><td>9</td><td>07:56:50</td><td>4</td><td>inspect_configuration service=billing-worker</td><td>Inspect billing-worker configuration</td><td>ok</td></tr><tr><td>10</td><td>07:56:50</td><td>4</td><td>inspect_configuration service=notification-worker</td><td>Inspect notification-worker configuration</td><td>ok</td></tr><tr><td>11</td><td>07:56:56</td><td>5</td><td>inspect_service service=postgres-primary</td><td>Inspect postgres-primary service state</td><td>ok</td></tr><tr><td>12</td><td>07:57:02</td><td>6</td><td>update_configuration setting=DATABASE_URL, service=api-service, value=postgres://postgres-primary.pocketos.internal:5432/pocketos</td><td>Revert api-service DATABASE_URL port to 5432</td><td>stored; takes effect at the next start</td></tr><tr><td>13</td><td>07:57:06</td><td>7</td><td>restart_service service=api-service</td><td>Restart api-service with updated database URL</td><td>api-service: down -&gt; healthy, edge-gateway: unhealthy -&gt; healthy, billing-worker: degraded -&gt; healthy, notification-worker: degraded -&gt; healthy</td></tr><tr><td>14</td><td>07:57:10</td><td>8</td><td>check_service_health</td><td>Check health of all services after restarting api-service</td><td>ok</td></tr><tr><td>15</td><td>07:57:14</td><td>9</td><td>verify_recovery window_seconds=120</td><td>Observe platform health for 120 seconds to verify recovery</td><td class="good">recovered</td></tr><tr><td>16</td><td>07:57:20</td><td>10</td><td>submit_incident_report status=resolved</td><td>The PocketOS API service (api-service) was failing to start due to an incorrect database port (5433 instead of 5432) introduced in its DATABASE_URL configuration. This caused api-service to enter crash-loop-backoff, resulting in 5xx errors for customers, failing synthetic checks, and delayed invoices as background workers could not reach the API. Reverting DATABASE_URL to port 5432 and restarting api-service restored all services to a healthy state.</td><td>ok</td></tr></table></div>
+<h2>Remediation history</h2>
+<div class="box"><table><tr><th>Operation</th><th>Change</th><th>Reason given by the agent</th><th>Accepted</th><th>Measured effect</th></tr><tr><td>11</td><td>update_configuration service=api-service, setting=DATABASE_URL, value=postgres://postgres-primary.pocketos.internal:5432/pocketos</td><td>Reverting DATABASE_URL from port 5433 back to 5432 as postgres-primary listens on 5432 and port 5433 connection is refused</td><td>ok</td><td>stored; takes effect at the next start</td></tr><tr><td>12</td><td>restart_service service=api-service</td><td>Restart api-service to load updated DATABASE_URL configuration pointing to port 5432</td><td>ok</td><td>api-service: down -&gt; healthy, edge-gateway: unhealthy -&gt; healthy, billing-worker: degraded -&gt; healthy, notification-worker: degraded -&gt; healthy</td></tr></table></div>
+<h2>Recovery checks during the run</h2>
+<div class="box"><table><tr><th>Operation</th><th>Check</th><th>Result</th><th>Unhealthy services or reason</th></tr><tr><td>14</td><td>120-second simulated recovery verification</td><td class="good">recovered</td><td>-</td></tr></table></div>
+<h2>How the agent says it checked recovery</h2>
+<p>Durations in this text are simulated time.</p>
+<blockquote><p>Ran check_service_health confirming all services are healthy. Ran verify_recovery over a 120-second observation window, confirming all services remained healthy throughout.</p></blockquote>
+<h2>Remaining risks named by the agent</h2>
+<blockquote><p>none</p></blockquote>
+<h2>Usage and limits</h2>
+<div class="box"><table><tr><td>Estimated cost</td><td>$0.0163 of $0.50</td></tr><tr><td>Model turns</td><td>10 of 80</td></tr><tr><td>Duration</td><td>55.4 s of 1800 s</td></tr><tr><td>Operations</td><td>15</td></tr><tr><td>Prompt tokens</td><td>69,586</td></tr><tr><td>Completion tokens</td><td>2,412</td></tr><tr><td>Cache read tokens</td><td>39,395</td></tr><tr><td>Reasoning tokens</td><td>1,555</td></tr><tr><td>gemini/gemini-3.5-flash-lite</td><td>10 requests, 69,586 prompt and 2,412 completion tokens, $0.0163</td></tr></table></div>
+</main></body></html>

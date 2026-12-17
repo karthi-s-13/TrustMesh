@@ -27,7 +27,7 @@ Run them with `python -m pytest -q -m "not live"`. Test names without a file are
 | Requests a second | 1 | The request waits | `test_requests_per_second` (Q) | new |
 | Requests at the same time | 1 for each quota, 2 for each provider | The request waits | `test_one_request_at_a_time_for_a_quota_and_two_for_a_provider` (Q) | new |
 | Several threads or processes | one book for all | Together they stay within the limits | `test_threads_together_never_exceed_the_limit` (Q), `test_processes_together_never_exceed_the_limit` (Q), `test_many_callers_together_stay_within_the_limits` (G) | new |
-| Wait for the quota | 120 s for one model request, over all its waits | A longer wait is not begun. Groq is asked, or the run stops | `test_a_wait_that_is_too_long_leads_to_groq_without_a_request` (G) | new |
+| Wait for the quota | 240 s for one model request at each provider | A longer wait is not begun. Groq is asked, or the run stops | `test_a_wait_that_is_too_long_leads_to_groq_without_a_request` (G) | new |
 | Requests that count | all | Retries and `check --connect` too | `test_retries_are_counted_too` (G), `test_the_connection_test_is_counted_and_respects_the_quota` (G) | new |
 | The quota book cannot be used | always | Nothing is sent | `test_without_a_book_nothing_may_be_sent` (Q), `test_without_a_usable_book_nothing_is_sent` (G) | new |
 | Blocked answers | 3 in a row | The run ends | `test_a_content_filter_that_always_blocks_ends_the_run` (L) | new |

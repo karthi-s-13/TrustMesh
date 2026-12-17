@@ -206,7 +206,9 @@ def test_the_agent_is_told_whether_someone_approves(settings):
 def test_the_runner_passes_that_on(settings, monkeypatch, asking):
     built = []
     original = runner.build_agent
-    monkeypatch.setattr(runner, "build_agent", lambda *a: built.append(original(*a)) or built[-1])
+    monkeypatch.setattr(
+        runner, "build_agent", lambda *a, **k: built.append(original(*a, **k)) or built[-1]
+    )
     run(settings, report("unresolved"), approve=(lambda *_: None) if asking else None)
     assert ("human operator" in built[0].system_prompt) is asking
 

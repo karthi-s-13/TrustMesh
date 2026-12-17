@@ -8,6 +8,16 @@ All infrastructure is simulated. Nothing here shows recovery of real infrastruct
 
 It can also answer a request in your own words (`pocketos ask`). Then it can only read, unless you allow changes and approve each one.
 
+## Three demonstrations
+
+| | Command | Recorded live |
+|---|---|---|
+| A: resolves an incident alone | `pocketos run cascading-config --light` | Resolved and independently verified in 55 s |
+| B: adapts when the first repair is not enough | `pocketos run random --seed 10 --light` | Resolved and independently verified in 93 s, after a failed redeploy |
+| C: meets evidence that does not settle the cause | `pocketos run ambiguous-database-incident --light` | Changed nothing and asked two questions, in 105 s |
+
+All infrastructure is simulated. How to show them: [demo guide](docs/DEMO.md). What was recorded: [validation](docs/VALIDATION.md#the-three-demonstrations).
+
 ## What has been shown
 
 The live runs in this table were made with the versions of 16 and 17 December 2026 that came before the quota gateway, the plan tool, `ask` and `--approve`.
@@ -76,7 +86,7 @@ Google does not publish the numbers for the two Gemini models. Yours are in [AI 
 |---|---|
 | `POCKETOS_LIMITS` | Your limits, as `model:rpm=15,tpm=250000;model:...`. Names: `rpm`, `tpm`, `rpd`, `tpd`, `rps` |
 | `POCKETOS_QUOTA_SHARE` | Part of each limit that is used. 0.9 if not set |
-| `POCKETOS_QUEUE_TIMEOUT_SECONDS` | How long one model request may wait for its turn. 120 if not set |
+| `POCKETOS_QUEUE_TIMEOUT_SECONDS` | How long one model request may wait for its turn at each provider, in seconds. 240 if not set |
 | `GEMINI_KEY_SCOPES`, `GROQ_KEY_SCOPES` | One label for each key that is set, in order. Keys with different labels have separate quotas |
 
 Set the scopes only if the keys belong to projects or organizations that are independent of each other. The program cannot check that; it is your responsibility. Creating projects to get around a limit breaks Google's terms.
@@ -87,7 +97,7 @@ Set the scopes only if the keys belong to projects or organizations that are ind
 
 | What happens | What the router does |
 |---|---|
-| No room in the quota | Waits for its turn. If that would take more than 120 seconds in all, switches to Groq |
+| No room in the quota | Waits for its turn. If that would take more than 240 seconds, switches to Groq |
 | Rate limit | No other key with the same quota is tried. Waits as long as the provider says, or 60 seconds, and tries again. Switches to Groq if the wait is longer than 64 seconds or if it happens a second time. The last provider is waited for each time |
 | Daily quota used up | No other key with the same quota is tried. Switches to Groq. The quota rests until it is full again, in later runs too |
 | Key rejected | Next key. This one is not used again in this incident, and not for 15 minutes in others |

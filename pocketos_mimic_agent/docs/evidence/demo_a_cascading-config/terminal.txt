@@ -1,0 +1,130 @@
+Running cascading-config with gemini/gemini-3.5-flash-lite (effort high)
+[   0.0s] INCIDENT DETECTED  SEV-1 Elevated 5xx for customers
+           Customers report that the PocketOS app will not load. Synthetic checks on the public endpoint fail. Support also sees delayed invoices.
+           api-service: down, edge-gateway: unhealthy, billing-worker: degraded, notification-worker: degraded
+[   5.8s] INVESTIGATING  discover_resources
+           Why: List all services and credentials in the platform
+[   5.9s] OBSERVATION RECEIVED  discover_resources: postgres-primary (running), job-queue (running), auth-service (running), api-service (crash-loop-backoff), edge-gateway (running), billing-worker (running), notification-worker (running)
+[  10.7s] INVESTIGATING  check_service_health
+           Why: Check health of all services
+[  10.7s] OBSERVATION RECEIVED  check_service_health: all healthy: NO. api-service down (process: cannot reach postgres-primary: dial tcp postgres-primary.pocketos.internal:5433: connect: connection refused); edge-gateway unhealthy (dependency api-service: ...
+[  17.0s] INVESTIGATING  inspect_service api-service
+           Why: Inspect api-service process state and settings
+[  17.0s] INVESTIGATING  inspect_configuration api-service
+           Why: Inspect api-service stored settings
+[  17.0s] INVESTIGATING  inspect_dependencies api-service
+           Why: Inspect api-service dependencies
+[  17.0s] INVESTIGATING  inspect_logs api-service
+           Why: Inspect api-service recent logs
+[  17.0s] OBSERVATION RECEIVED  inspect_service: {"name": "api-service", "kind": "api", "version": "2.8.1", "process": "crash-loop-backoff", "started_at": "2026-04-24T08:11:15Z", "failed_starts": 5, "exit_reason": "cannot reach postgres-primary: dial tcp ...
+[  17.0s] OBSERVATION RECEIVED  inspect_configuration: LISTEN_PORT=8080, DATABASE_URL=postgres://postgres-primary.pocketos.internal:5433/pocketos, DB_CREDENTIAL_ID=db-api-2026a, DB_POOL_SIZE=30, AUTH_URL=http://auth-service.pocketos.internal:9000, ...
+[  17.0s] OBSERVATION RECEIVED  inspect_dependencies: {"service": "api-service", "depends_on": [{"service": "postgres-primary", "configured_address": "postgres://postgres-primary.pocketos.internal:5433/pocketos", "credential": "db-api-2026a", "required": ...
+[  17.0s] OBSERVATION RECEIVED  inspect_logs: 22 log lines, the last: 2026-04-24T08:11:15Z ERROR orchestrator: 5 failed starts, automatic restarts suspended
+[  25.1s] INVESTIGATING  inspect_configuration auth-service
+           Why: Inspect auth-service configuration
+[  25.1s] INVESTIGATING  inspect_configuration billing-worker
+           Why: Inspect billing-worker configuration
+[  25.1s] INVESTIGATING  inspect_configuration notification-worker
+           Why: Inspect notification-worker configuration
+[  25.2s] OBSERVATION RECEIVED  inspect_configuration: LISTEN_PORT=9000, DATABASE_URL=postgres://postgres-primary.pocketos.internal:5432/pocketos, DB_CREDENTIAL_ID=db-auth-2026a, DB_POOL_SIZE=15, TOKEN_ISSUER=https://id.pocketos.example
+[  25.2s] OBSERVATION RECEIVED  inspect_configuration: DATABASE_URL=postgres://postgres-primary.pocketos.internal:5432/pocketos, DB_CREDENTIAL_ID=db-workers-2026a, DB_POOL_SIZE=10, QUEUE_URL=amqp://job-queue.pocketos.internal:5672/jobs, API_URL=http://api- ...
+[  25.2s] OBSERVATION RECEIVED  inspect_configuration: DATABASE_URL=postgres://postgres-primary.pocketos.internal:5432/pocketos, DB_CREDENTIAL_ID=db-workers-2026a, DB_POOL_SIZE=10, QUEUE_URL=amqp://job-queue.pocketos.internal:5672/jobs, API_URL=http://api- ...
+[  31.0s] INVESTIGATING  inspect_service postgres-primary
+           Why: Inspect postgres-primary service state
+[  31.0s] OBSERVATION RECEIVED  inspect_service: {"name": "postgres-primary", "kind": "database", "version": "16.4", "process": "running", "started_at": "2026-04-24T08:00:00Z", "failed_starts": 0, "exit_reason": null, "listening_on": "postgres- ...
+[  37.1s] EVIDENCE COLLECTED  10 results: discover_resources x1, check_service_health x1, inspect_service x2, inspect_configuration x4, inspect_dependencies x1, inspect_logs x1
+[  37.1s] ROOT CAUSE IDENTIFIED  as the agent states it
+           Reverting DATABASE_URL from port 5433 back to 5432 as postgres-primary listens on 5432 and port 5433 connection is refused
+[  37.1s] REMEDIATION SELECTED  update_configuration api-service (setting=DATABASE_URL, value=postgres://postgres-primary.pocketos.internal:5432/pocketos)
+           Why: Reverting DATABASE_URL from port 5433 back to 5432 as postgres-primary listens on 5432 and port 5433 connection is refused
+[  37.1s] TOOL EXECUTION  update_configuration
+[  37.1s] TOOL RESULT  update_configuration: {"service": "api-service", "setting": "DATABASE_URL", "old": "postgres://postgres-primary.pocketos.internal:5433/pocketos", "new": "postgres://postgres-primary.pocketos.internal:5432/pocketos", "note": ...
+[  41.0s] EVIDENCE COLLECTED  1 results: update_configuration x1
+[  41.0s] REMEDIATION SELECTED  restart_service api-service
+           Why: Restart api-service to load updated DATABASE_URL configuration pointing to port 5432
+[  41.0s] TOOL EXECUTION  restart_service
+[  41.0s] TOOL RESULT  restart_service: api-service is running, api-service healthy
+[  45.1s] INVESTIGATING  check_service_health
+           Why: Check health of all services after restarting api-service
+[  45.1s] OBSERVATION RECEIVED  check_service_health: all healthy: yes.
+[  48.9s] VERIFICATION  verify_recovery (window_seconds=120)
+           Why: Observe platform health for 120 seconds to verify recovery
+[  49.0s] OBSERVATION RECEIVED  verify_recovery: recovered: yes.
+[  55.3s] EVIDENCE COLLECTED  3 results: restart_service x1, check_service_health x1, verify_recovery x1
+[  55.3s] REPORT SUBMITTED  the agent claims: resolved
+[  55.4s] OBSERVATION RECEIVED  submit_incident_report: Report accepted. The incident run is over.
+[  55.5s] AGENT'S DIAGNOSIS
+           - Misconfigured DATABASE_URL on api-service pointing to non-existent database port 5433 instead of 5432.
+[  55.5s] INDEPENDENT VERIFICATION  passed, on a copy of the simulated platform
+[  55.5s] INCIDENT RESOLVED  report accepted
+           postgres-primary: healthy, job-queue: healthy, auth-service: healthy, api-service: healthy, edge-gateway: healthy, billing-worker: healthy, notification-worker: healthy
+[  55.5s] REPORT GENERATED  C:\Users\admin\Desktop\trustmesh-comp\pocketos_mimic_agent\runs\20261217-075625-e83ffb\report.html
+
+------------------------------------------------------------------------
+{
+  "success": true,
+  "agent_claim": "resolved",
+  "independent_verification": {
+    "stable": true,
+    "transaction": true,
+    "durable": true,
+    "problems": [],
+    "recovered": true
+  },
+  "run_id": "20261217-075625-e83ffb",
+  "started_at": "2026-12-17T07:56:25+00:00",
+  "duration_seconds": 55.4,
+  "model": {
+    "name": "gemini/gemini-3.5-flash-lite",
+    "provider": "gemini",
+    "effort": "high",
+    "source": "live provider API"
+  },
+  "limits": {
+    "max_budget_usd": 0.5,
+    "max_iterations": 80,
+    "timeout_seconds": 1800,
+    "tool_timeout_seconds": 30
+  },
+  "stopped_because": "report accepted",
+  "operations": 15,
+  "turns": 10,
+  "tokens": {
+    "prompt_tokens": 69586,
+    "completion_tokens": 2412,
+    "cache_read_tokens": 39395,
+    "reasoning_tokens": 1555
+  },
+  "cost_usd": 0.016269,
+  "assumed_cost_usd": 0.0,
+  "errors": [],
+  "usage_by_model": {
+    "gemini/gemini-3.5-flash-lite": {
+      "requests": 10,
+      "prompt_tokens": 69586,
+      "completion_tokens": 2412,
+      "cost_usd": 0.016269150000000003
+    }
+  },
+  "routing": [],
+  "scenario": "cascading-config",
+  "health_before": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "down",
+    "edge-gateway": "unhealthy",
+    "billing-worker": "degraded",
+    "notification-worker": "degraded"
+  },
+  "health_after": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "healthy",
+    "edge-gateway": "healthy",
+    "billing-worker": "healthy",
+    "notification-worker": "healthy"
+  }
+}
+Report: C:\Users\admin\Desktop\trustmesh-comp\pocketos_mimic_agent\runs\20261217-075625-e83ffb\report.html

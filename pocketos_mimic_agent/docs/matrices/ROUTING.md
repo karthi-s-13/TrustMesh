@@ -50,7 +50,7 @@ This is the default.
 | All Gemini keys are refused (400 invalid key, 401, 402, 403) | One request for each key, then Groq | `test_a_failure_of_all_of_gemini_leads_to_groq` (M) | Pass |
 | All Gemini keys are rate limited for longer than the router may pause | One request for each key, no pause, then Groq | `test_a_failure_of_all_of_gemini_leads_to_groq` (M) | Pass |
 | The last provider's keys are rate limited again and again | A pause after each, as long as the provider asks, up to 8 attempts | `test_the_last_provider_is_waited_for_as_often_as_it_asks`, `test_no_pause_is_made_after_the_last_attempt` | Pass, and seen live |
-| Groq says that it could not read the model's answer (400) | One more try with the same key, then the run ends. No other key or provider | `test_an_answer_that_groq_cannot_read_is_asked_for_once_more`, `test_a_rate_limit_does_not_use_up_the_retry_of_an_unreadable_answer` | Pass |
+| Groq says that it could not read the model's answer (400) | Up to two more tries with the same key, then the run ends. No other key or provider | `test_an_answer_that_groq_cannot_read_is_asked_for_once_more`, `test_a_rate_limit_does_not_use_up_the_retry_of_an_unreadable_answer` | Pass |
 | All Gemini keys are rate limited for a short time | One pause and one more try, then Groq | `test_a_short_delay_does_not_make_the_keys_go_round` | Pass |
 | Gemini is down (500, 503, lost connection, no answer in time) | One retry with the same key, then Groq | `test_an_outage_is_retried_once_and_then_groq_takes_over`, `test_silence_counts_as_an_outage_and_is_paid_for` | Pass |
 | Gemini answers 408 or 504 | The same | `test_a_failure_of_all_of_gemini_leads_to_groq` (M) | Pass |

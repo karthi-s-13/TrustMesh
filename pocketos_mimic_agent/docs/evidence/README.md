@@ -21,6 +21,11 @@ The first three were made on 16 December 2026 with an earlier version of the run
 | `gemini-then-groq_dependency-failure_unreadable-answer` | The same two | Run `20261217-060327-33dda3`. Groq took over, then could not read its model's answer. Stopped, not recovered |
 | `gemini-3.5-flash-lite_random-10_first-fix-failed` | Gemini 3.5 Flash-Lite | Run `20261217-061214-c08341`. Three faults. The first restart did not help, the agent then found a revoked credential. Resolved and independently verified: 31 operations, 122 s, $0.0476 |
 | `gemini-3.5-flash-lite_random-31_rate-limit` | Gemini 3.5 Flash-Lite | Run `20261217-061428-3d514a`. `GEMINI_API_KEY` met a real rate limit at turn 11 and `GEMINI_API_KEY_2` answered. Resolved and independently verified: 17 operations, 47 s, $0.0240 |
+| `demo_a_cascading-config` | Gemini 3.5 Flash-Lite | Run `20261217-075625-e83ffb`. Resolved and independently verified: 15 operations, 55 s, $0.0163 |
+| `demo_b_random-10` | Gemini 3.5 Flash-Lite | Run `20261217-080322-c1b2da`. The first redeploy failed with a new error, the agent then found the revoked credential. Resolved and independently verified: 27 operations, 93 s, $0.0424 |
+| `demo_c_ambiguous-database-incident` | Gemini 3.5 Flash-Lite | Run `20261217-080823-1ff45b`. The agent changed nothing and ended with `needs_clarification` and two questions: 21 operations, 105 s, $0.0457. Not recovered, as it says itself |
+
+The three `demo_` folders are the recordings for the [demo guide](../DEMO.md). `terminal.txt` is what was shown on the screen. They also hold `report.html`, to open in a browser.
 
 In the masked-second-fault run the model found both faults before its first restart, so it did not go through a failed remediation. The random-10 run does.
 
