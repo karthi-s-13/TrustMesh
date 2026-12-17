@@ -103,11 +103,11 @@ A pass means that the simulated platform is healthy and stays healthy under its 
 
 The steps are in the [live validation checklist](DEMO.md#live-validation-checklist).
 
-- No live run in this document used the quota gateway, the plan tool, `ask`, `--approve` or shortened tool results.
+- No live run used `ask` or `--approve`. The quota gateway and the plan tool were used in the demonstrations. Tool results were shortened for Groq in two live runs, and neither of them finished.
 - Whether the built-in limits are right for your project. Google does not publish them for the two Gemini models.
 - **How often an incident is resolved.** Most scenarios have one live run. One success is not a rate.
 - The switch after a used-up daily quota. Live, the keys were rejected instead. The routing is the same.
-- The switch late in a long investigation. On Groq's free tier the history may be larger than the limit of tokens per minute. Old tool results are now shortened for that case, which is tested offline only.
+- The switch late in a long investigation. On Groq's free tier the history may be larger than the limit of tokens per minute. Old tool results are now shortened for that case. No live run has finished that way yet.
 - The second try after Groq could not read an answer. It is tested with a stub; it did not happen again live.
 - A finished run on Groq alone. One attempt was refused because of a field that Groq does not accept (fixed). The next investigated for several steps and was cut off after about 500 seconds.
 - Any run on Grok (xAI).
