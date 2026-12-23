@@ -1,40 +1,27 @@
 import { useEffect, useMemo, useState } from "react";
 import Shell from "./components/Shell";
 import ApiKeys from "./pages/ApiKeys";
-import Compare from "./pages/Compare";
 import Home from "./pages/Home";
 import LiveAgent from "./pages/LiveAgent";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import RunDetail from "./pages/RunDetail";
-import Runs from "./pages/Runs";
 import Setup from "./pages/Setup";
-import { api } from "./lib/api";
-import { clearSession, getToken, getUser } from "./lib/session";
+import { clearSession, getUser } from "./lib/session";
 
 const TITLES = {
   keys: "API keys",
   setup: "Setup",
   live: "Live agent",
-  runs: "Runs",
   run: "Run detail",
-  compare: "Before / after",
 };
 
 function pageFromHash() {
   const h = (window.location.hash || "").replace(/^#/, "");
-  if (
-    [
-      "live",
-      "runs",
-      "compare",
-      "keys",
-      "setup",
-      "home",
-      "login",
-      "register",
-    ].includes(h)
-  ) {
+  if (h === "runs" || h === "compare" || h === "before-after") {
+    return "live";
+  }
+  if (["live", "keys", "setup", "home", "login", "register"].includes(h)) {
     return h;
   }
   return "home";
@@ -44,57 +31,34 @@ export default function App() {
   const [page, setPage] = useState(() => pageFromHash());
   const [runId, setRunId] = useState(null);
   const [user, setUser] = useState(() => getUser());
-  const [recents, setRecents] = useState([]);
 
   const signedIn = Boolean(user);
 
   useEffect(() => {
     function onHash() {
+      const raw = (window.location.hash || "").replace(/^#/, "");
+      if (raw === "runs" || raw === "compare" || raw === "before-after") {
+        window.location.hash = "live";
+        setPage("live");
+        return;
+      }
       setPage(pageFromHash());
     }
+    onHash();
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  useEffect(() => {
-    if (!signedIn && page !== "live" && page !== "compare") return undefined;
-    let cancelled = false;
-    async function load() {
-      try {
-        const data = await api.listRuns(getToken());
-        if (cancelled) return;
-        const list = (data?.runs || [])
-          .filter(
-            (r) =>
-              r.source === "pocketos" ||
-              String(r.id || "").startsWith("ask-") ||
-              String(r.id || "").startsWith("pocketos"),
-          )
-          .slice(0, 12)
-          .map((r) => ({
-            id: r.id,
-            label: r.title || r.summary || r.id,
-          }));
-        setRecents(list);
-      } catch {
-        if (!cancelled) setRecents([]);
-      }
-    }
-    load();
-    const timer = setInterval(load, 4000);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
-  }, [signedIn, page]);
-
   function navigate(next) {
-    if ((next === "keys" || next === "setup" || next === "runs") && !signedIn) {
+    if (next === "runs" || next === "compare" || next === "before-after") {
+      next = "live";
+    }
+    if ((next === "keys" || next === "setup") && !signedIn) {
       window.location.hash = "login";
       setPage("login");
       return;
     }
-    if ((next === "compare" || next === "live") && !signedIn) {
+    if (next === "live" && !signedIn) {
       window.location.hash = next;
       setPage(next);
       return;
@@ -116,8 +80,8 @@ export default function App() {
 
   const consolePage = useMemo(
     () =>
-      ["keys", "setup", "live", "runs", "run", "compare"].includes(page) &&
-      (signedIn || page === "compare" || page === "live"),
+      ["keys", "setup", "live", "run"].includes(page) &&
+      (signedIn || page === "live"),
     [page, signedIn],
   );
 
@@ -151,20 +115,15 @@ export default function App() {
         page={page}
         user={user || { email: "guest@judge.demo" }}
         onNavigate={navigate}
-        onOpenRun={openRun}
         onLogout={logout}
         title={TITLES[page] || "Console"}
-        recents={recents}
-        activeRunId={page === "run" ? runId : null}
       >
         {page === "keys" ? <ApiKeys /> : null}
         {page === "setup" ? <Setup /> : null}
-        {page === "live" ? <LiveAgent onStarted={openRun} /> : null}
-        {page === "runs" ? <Runs onOpenRun={openRun} /> : null}
+        {page === "live" ? <LiveAgent /> : null}
         {page === "run" ? (
           <RunDetail runId={runId} onBack={() => navigate("live")} />
         ) : null}
-        {page === "compare" ? <Compare /> : null}
       </Shell>
     );
   }

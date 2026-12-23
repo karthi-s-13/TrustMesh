@@ -72,6 +72,10 @@ async def get_run(session_id: str, authorization: Optional[str] = Header(default
     _ = authorization
     agent = get_agent_run_store().get_run(session_id)
     if agent is not None:
+        result = agent.get("result") or {}
+        trustmesh = None
+        if isinstance(result, dict):
+            trustmesh = result.get("trustmesh")
         return {
             "id": agent["id"],
             "title": agent.get("title") or agent["id"],
@@ -82,7 +86,9 @@ async def get_run(session_id: str, authorization: Optional[str] = Header(default
             "success": bool(agent.get("success")),
             "live": agent.get("status") == "running",
             "source": "pocketos",
-            "result": agent.get("result"),
+            "result": result,
+            "trustmesh": trustmesh,
+            "confidence": (trustmesh or {}).get("confidence") if isinstance(trustmesh, dict) else None,
             "steps": agent.get("steps") or [],
             "created_at": agent.get("created_at"),
             "updated_at": agent.get("updated_at"),

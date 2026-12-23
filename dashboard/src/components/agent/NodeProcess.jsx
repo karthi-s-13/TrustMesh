@@ -26,8 +26,6 @@ export default function NodeProcess({
     else if (done) setOpen(false);
   }, [running, done, forceOpen]);
 
-  if (!hasBody && status === "idle") return null;
-
   function toggle() {
     const next = !open;
     setOpen(next);

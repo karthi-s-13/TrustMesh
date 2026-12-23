@@ -40,4 +40,6 @@ export const api = {
   getRun: (token, id) => req(`/v1/runs/${id}`, { token }),
   startLiveAsk: (token, body) =>
     req("/v1/agent/live", { method: "POST", body, token }),
+  evaluate: (token, body) =>
+    req("/v1/evaluate", { method: "POST", body, token }),
 };
