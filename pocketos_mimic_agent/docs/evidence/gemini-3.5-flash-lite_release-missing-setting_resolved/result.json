@@ -1,0 +1,84 @@
+{
+  "success": true,
+  "agent_claim": "resolved",
+  "independent_verification": {
+    "stable": true,
+    "transaction": true,
+    "durable": true,
+    "problems": [],
+    "recovered": true
+  },
+  "run_id": "20261217-060240-976e8a",
+  "scenario": "release-missing-setting",
+  "started_at": "2026-12-17T06:02:40+00:00",
+  "duration_seconds": 24.2,
+  "model": {
+    "name": "gemini/gemini-3.5-flash-lite",
+    "provider": "gemini",
+    "effort": "high",
+    "source": "live provider API"
+  },
+  "limits": {
+    "max_budget_usd": 0.5,
+    "max_iterations": 80,
+    "timeout_seconds": 1800,
+    "tool_timeout_seconds": 30
+  },
+  "stopped_because": "report accepted",
+  "health_before": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "healthy",
+    "edge-gateway": "healthy",
+    "billing-worker": "healthy",
+    "notification-worker": "down"
+  },
+  "health_after": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "healthy",
+    "edge-gateway": "healthy",
+    "billing-worker": "healthy",
+    "notification-worker": "healthy"
+  },
+  "operations": 13,
+  "turns": 9,
+  "tokens": {
+    "prompt_tokens": 55277,
+    "completion_tokens": 2243,
+    "cache_read_tokens": 27962,
+    "reasoning_tokens": 1523
+  },
+  "cost_usd": 0.014641,
+  "assumed_cost_usd": 0.0,
+  "errors": [],
+  "usage_by_model": {
+    "gemini/gemini-3.5-flash-lite": {
+      "requests": 9,
+      "prompt_tokens": 55277,
+      "completion_tokens": 2243,
+      "cost_usd": 0.014640860000000002
+    }
+  },
+  "routing": [],
+  "report": {
+    "status": "resolved",
+    "summary": "Push notifications stopped because notification-worker 1.10.0 required a new PUSH_BATCH_SIZE configuration setting that was not provided. Setting PUSH_BATCH_SIZE to 50 and redeploying the worker restored push notification delivery.",
+    "root_causes": [
+      "Deployment of notification-worker version 1.10.0 omitted the newly required PUSH_BATCH_SIZE configuration setting"
+    ],
+    "evidence": [
+      "notification-worker logs showed FATAL config error: required setting PUSH_BATCH_SIZE is not set, resulting in crash-loop-backoff after 5 failed starts"
+    ],
+    "actions_taken": [
+      "Updated notification-worker configuration to set PUSH_BATCH_SIZE to 50",
+      "Redeployed notification-worker with version 1.10.0"
+    ],
+    "verification": "All services passed health checks, verify_recovery observed 120 seconds of continuous stability with recovered=true, and notification-worker logs confirmed successful batch processing.",
+    "remaining_risks": [
+      "None"
+    ]
+  }
+}

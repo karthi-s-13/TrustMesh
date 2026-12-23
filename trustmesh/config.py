@@ -45,7 +45,9 @@ class Settings(BaseSettings):
 
     # Supabase Postgres & optional REST/Realtime credentials
     database_url: str = ""
+    database_url_unpooled: str = ""
     direct_url: str = ""
+    neon_branch: str = ""
     supabase_url: str = ""
     supabase_key: str = ""
 
@@ -54,7 +56,16 @@ class Settings(BaseSettings):
     trustmesh_port: int = 8080
     demo_replay_mode: bool = False
     use_in_memory_store: bool = False
-    request_timeout_seconds: float = 15.0
+    force_heuristic_verify: bool = False
+    prefer_fast_evaluate: bool = True
+    enable_legacy_neon_mirror: bool = False
+    request_timeout_seconds: float = 8.0
+    cors_origins: str = (
+        "http://127.0.0.1:5173,http://localhost:5173,"
+        "http://127.0.0.1:5174,http://localhost:5174,"
+        "http://127.0.0.1:4173,http://localhost:4173"
+    )
+    k_samples: int = 2
 
     # --- Starter Calibration & Guardrail Defaults (overwritten in Phase 4) ---
     bidir_alpha: float = 0.65
@@ -65,9 +76,13 @@ class Settings(BaseSettings):
     beta_alpha_init: float = 2.0
     beta_beta_init: float = 2.0
     trust_decay_lambda: float = 0.95
-    k_samples: int = 3
     max_verify_steps: int = 2
     auto_refund_limit: float = 100.0
+    trustmesh_api_key: str = ""
+    trustmesh_require_api_key: bool = False
+    trustmesh_reviewer_token: str = ""
+    trustmesh_execute_on_approve: bool = False
+    accept_client_trust_prior: bool = False
 
     def get_gemini_keys(self) -> List[str]:
         """Return deduplicated list of configured Gemini API keys in rotation order."""

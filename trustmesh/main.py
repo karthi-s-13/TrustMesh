@@ -1,103 +1,106 @@
-"""FastAPI application entrypoint for the TrustMesh Trust Plane."""
+"""FastAPI entrypoint — TrustMesh Confidence Evaluation Service."""
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
-
-from fastapi import Depends, FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from trustmesh import __version__
-from trustmesh.adapters import demo_runner, gateway, llm_proxy, telemetry, tickets, tool_firewall
-from trustmesh.db.supabase_client import TrustMeshStore, get_store
-from trustmesh.engines.audit import verify_audit_chain
+from trustmesh.api import actions as actions_api
+from trustmesh.api import admin as admin_api
+from trustmesh.api import auth as auth_api
+from trustmesh.api import evaluate as evaluate_api
+from trustmesh.api import health as health_api
+from trustmesh.api import memory as memory_api
+from trustmesh.api import agent_live as agent_live_api
+from trustmesh.api import runs as runs_api
+from trustmesh.api import tickets as tickets_api
 
 
 def create_app() -> FastAPI:
-    """Create and configure the TrustMesh FastAPI instance."""
     app = FastAPI(
-        title="TrustMesh — Agent-Agnostic Trust Plane",
+        title="TrustMesh — Confidence Evaluation Service",
         version=__version__,
-        description="Zero-code Confidence Estimation, Verification, Policy Gate, and Audit Mesh.",
+        description=(
+            "Evaluate agent checkpoints for calibrated confidence, explainable "
+            "Trust Cards, and routes (answer / verify / clarify / handoff / escalate)."
+        ),
     )
 
+    from trustmesh.config import get_settings
+
+    settings = get_settings()
+    origins = [o.strip() for o in (settings.cors_origins or "").split(",") if o.strip()]
+    if not origins:
+        origins = [
+            "http://127.0.0.1:5173",
+            "http://localhost:5173",
+            "http://127.0.0.1:5174",
+            "http://localhost:5174",
+            "http://127.0.0.1:4173",
+            "http://localhost:4173",
+        ]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
 
-    app.include_router(llm_proxy.router)
-    app.include_router(tool_firewall.router)
-    app.include_router(gateway.router)
-    app.include_router(telemetry.router)
-    app.include_router(tickets.router)
-    app.include_router(demo_runner.router)
+    @app.middleware("http")
+    async def api_key_gate(request: Request, call_next):
+        path = request.url.path
+        if not path.startswith("/v1/"):
+            return await call_next(request)
+        if path.startswith("/v1/auth/"):
+            return await call_next(request)
 
-    @app.get("/health")
-    async def health(store: TrustMeshStore = Depends(get_store)) -> Dict[str, Any]:
-        return {
-            "status": "ok",
-            "version": __version__,
-            "supabase_connected": store.is_supabase_connected,
-        }
+        auth = request.headers.get("authorization") or ""
+        provided = request.headers.get("x-trustmesh-key") or ""
+        bearer = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+        token = provided or bearer
 
-    @app.get("/audit")
-    async def get_audit_logs(
-        session_id: Optional[str] = None,
-        store: TrustMeshStore = Depends(get_store),
-    ) -> List[Dict[str, Any]]:
-        return store.list_audit_records(session_id=session_id)
+        from trustmesh.auth.store import get_auth_store
 
-    @app.get("/audit/verify")
-    async def verify_audit(store: TrustMeshStore = Depends(get_store)) -> Dict[str, Any]:
-        records = store.list_audit_records()
-        valid, failed_seq, message = verify_audit_chain(records)
-        return {
-            "valid": valid,
-            "record_count": len(records),
-            "failed_seq_num": failed_seq,
-            "message": message,
-        }
+        settings_local = get_settings()
+        ops_key = (settings_local.trustmesh_api_key or "").strip()
+        require = bool(getattr(settings_local, "trustmesh_require_api_key", False)) or bool(ops_key)
 
-    @app.get("/trust-memory")
-    async def list_all_trust_memory(store: TrustMeshStore = Depends(get_store)) -> List[Dict[str, Any]]:
-        if store._pg_conninfo is not None:
-            with store._pg_connect() as conn, conn.cursor() as cur:
-                cur.execute("select * from public.trust_memory order by updated_at desc")
-                rows = cur.fetchall()
-                for r in rows:
-                    r["id"] = str(r["id"])
-                    r["updated_at"] = str(r["updated_at"])
-                return list(rows)
-        if store._client is not None:
-            return list(store._client.table("trust_memory").select("*").execute().data or [])
-        return list(store._trust_memory.values())
+        if token.startswith("tm_"):
+            rec = get_auth_store().resolve_api_key(token)
+            if rec is None:
+                return JSONResponse(status_code=401, content={"detail": "unauthorized"})
+            request.state.user_id = rec.user_id
+            request.state.api_key_id = rec.id
+            return await call_next(request)
 
-    @app.get("/trust-memory/{agent_id}/{tool_name}")
-    async def get_trust_memory_snapshot(
-        agent_id: str,
-        tool_name: str,
-        domain: str = "fintech",
-        store: TrustMeshStore = Depends(get_store),
-    ) -> Dict[str, Any]:
-        from dataclasses import asdict
-        from trustmesh.engines.trust_memory import TrustMemoryEngine
+        if ops_key:
+            if token != ops_key:
+                return JSONResponse(status_code=401, content={"detail": "unauthorized"})
+            return await call_next(request)
 
-        snap = TrustMemoryEngine(store).get_snapshot(agent_id, tool_name, domain=domain)
-        return asdict(snap)
+        if require and not token:
+            return JSONResponse(status_code=401, content={"detail": "unauthorized"})
+        return await call_next(request)
 
-    @app.get("/eval/results")
-    async def get_eval_results() -> Dict[str, Any]:
-        import json
-        from pathlib import Path
+    app.include_router(health_api.router)
+    app.include_router(auth_api.router)
+    app.include_router(evaluate_api.router)
+    app.include_router(tickets_api.router)
+    app.include_router(actions_api.router)
+    app.include_router(memory_api.router)
+    app.include_router(admin_api.router)
+    app.include_router(runs_api.router)
+    app.include_router(agent_live_api.router)
 
-        res_path = Path("eval/benchmark_results.json")
-        if not res_path.exists():
-            return {"status": "not_run", "message": "Run eval/run_benchmark.py first."}
-        return json.loads(res_path.read_text(encoding="utf-8"))
+    try:
+        from trustmesh.db.neon_outbox import ensure_outbox_worker
+
+        ensure_outbox_worker()
+    except Exception:
+        pass
 
     return app
 

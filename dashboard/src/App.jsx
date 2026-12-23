@@ -1,73 +1,132 @@
-import React, { useEffect, useState } from 'react';
-import { Activity, BarChart3, Lock, PlayCircle, Shield, ShieldAlert } from 'lucide-react';
-import { api } from './api';
-import AuditVerifier from './components/AuditVerifier';
-import EscalationQueue from './components/EscalationQueue';
-import EvalCharts from './components/EvalCharts';
-import LivePlayground from './components/LivePlayground';
+import { useEffect, useMemo, useState } from "react";
+import Shell from "./components/Shell";
+import ApiKeys from "./pages/ApiKeys";
+import Home from "./pages/Home";
+import LiveAgent from "./pages/LiveAgent";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import RunDetail from "./pages/RunDetail";
+import Setup from "./pages/Setup";
+import { clearSession, getUser } from "./lib/session";
+
+const TITLES = {
+  keys: "API keys",
+  setup: "Setup",
+  live: "Live agent",
+  run: "Run detail",
+};
+
+function pageFromHash() {
+  const h = (window.location.hash || "").replace(/^#/, "");
+  if (h === "runs" || h === "compare" || h === "before-after") {
+    return "live";
+  }
+  if (["live", "keys", "setup", "home", "login", "register"].includes(h)) {
+    return h;
+  }
+  return "home";
+}
 
 export default function App() {
-  const [tab, setTab] = useState('playground');
-  const [health, setHealth] = useState(null);
-  const [pendingCount, setPendingCount] = useState(0);
+  const [page, setPage] = useState(() => pageFromHash());
+  const [runId, setRunId] = useState(null);
+  const [user, setUser] = useState(() => getUser());
 
-  async function refreshStatus() {
-    try {
-      const [h, tickets] = await Promise.all([api.getHealth(), api.listTickets()]);
-      setHealth(h);
-      setPendingCount(tickets.filter((t) => t.status === 'PENDING').length);
-    } catch {
-      setHealth(null);
-    }
-  }
+  const signedIn = Boolean(user);
 
   useEffect(() => {
-    refreshStatus();
+    function onHash() {
+      const raw = (window.location.hash || "").replace(/^#/, "");
+      if (raw === "runs" || raw === "compare" || raw === "before-after") {
+        window.location.hash = "live";
+        setPage("live");
+        return;
+      }
+      setPage(pageFromHash());
+    }
+    onHash();
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="brand">
-          <Shield size={24} color="#38bdf8" />
-          <div>
-            <h1>TrustMesh</h1>
-            <span>Agent-Agnostic Confidence &amp; Reliability Control Plane</span>
-          </div>
-        </div>
+  function navigate(next) {
+    if (next === "runs" || next === "compare" || next === "before-after") {
+      next = "live";
+    }
+    if ((next === "keys" || next === "setup") && !signedIn) {
+      window.location.hash = "login";
+      setPage("login");
+      return;
+    }
+    if (next === "live" && !signedIn) {
+      window.location.hash = next;
+      setPage(next);
+      return;
+    }
+    window.location.hash = next;
+    setPage(next);
+  }
 
-        <div className="status-group">
-          <span className={`conn-pill ${health ? 'ok' : 'err'}`}>
-            <Activity size={13} /> {health ? `API v${health.version}` : 'Backend Offline'}
-          </span>
-          <span className={`conn-pill ${health?.supabase_connected ? 'ok' : 'warn'}`}>
-            {health?.supabase_connected ? 'Supabase Postgres Connected' : 'In-Memory Store'}
-          </span>
-        </div>
-      </header>
+  function openRun(id) {
+    setRunId(id);
+    setPage("run");
+  }
 
-      <nav className="tabs">
-        <button className={tab === 'playground' ? 'active' : ''} onClick={() => setTab('playground')}>
-          <PlayCircle size={16} /> Live Playground
-        </button>
-        <button className={tab === 'escalations' ? 'active' : ''} onClick={() => setTab('escalations')}>
-          <ShieldAlert size={16} /> Human Escalations
-          {pendingCount > 0 && <span className="count-badge">{pendingCount}</span>}
-        </button>
-        <button className={tab === 'eval' ? 'active' : ''} onClick={() => setTab('eval')}>
-          <BarChart3 size={16} /> Deliverable 4 Benchmark
-        </button>
-        <button className={tab === 'audit' ? 'active' : ''} onClick={() => setTab('audit')}>
-          <Lock size={16} /> SHA-256 Audit Chain
-        </button>
-      </nav>
+  function logout() {
+    clearSession();
+    setUser(null);
+    setPage("home");
+  }
 
-      <main className="main-content">
-        {tab === 'playground' && <LivePlayground onActivity={refreshStatus} />}
-        {tab === 'escalations' && <EscalationQueue onCountChange={setPendingCount} />}
-        {tab === 'eval' && <EvalCharts />}
-        {tab === 'audit' && <AuditVerifier />}
-      </main>
-    </div>
+  const consolePage = useMemo(
+    () =>
+      ["keys", "setup", "live", "run"].includes(page) &&
+      (signedIn || page === "live"),
+    [page, signedIn],
   );
+
+  if (page === "home") {
+    return <Home onNavigate={navigate} signedIn={signedIn} />;
+  }
+  if (page === "login") {
+    return (
+      <Login
+        onNavigate={navigate}
+        onAuthed={(data) =>
+          setUser({ email: data.email, id: data.user_id || data.id })
+        }
+      />
+    );
+  }
+  if (page === "register") {
+    return (
+      <Register
+        onNavigate={navigate}
+        onAuthed={(data) =>
+          setUser({ email: data.email, id: data.user_id || data.id })
+        }
+      />
+    );
+  }
+
+  if (consolePage) {
+    return (
+      <Shell
+        page={page}
+        user={user || { email: "guest@judge.demo" }}
+        onNavigate={navigate}
+        onLogout={logout}
+        title={TITLES[page] || "Console"}
+      >
+        {page === "keys" ? <ApiKeys /> : null}
+        {page === "setup" ? <Setup /> : null}
+        {page === "live" ? <LiveAgent /> : null}
+        {page === "run" ? (
+          <RunDetail runId={runId} onBack={() => navigate("live")} />
+        ) : null}
+      </Shell>
+    );
+  }
+
+  return <Home onNavigate={navigate} signedIn={signedIn} />;
 }

@@ -1,0 +1,20 @@
+{
+  "projectId": "6535994074871701101",
+  "title": "TrustMesh Portal",
+  "url": "https://stitch.google.com/projects/6535994074871701101",
+  "designSystemId": "assets/canvas_node_node_10517471566139588146",
+  "designSystemNode": "node_10517471566139588146",
+  "conversationId": "6263467053257525628",
+  "screens": {
+    "home": "node_4791029969311279610",
+    "login": "node_14120009772627103679",
+    "register": "node_18080674424959505023",
+    "consoleShell": "node_145210394819888475",
+    "live": "node_5482031204041074267",
+    "runs": "node_6245164101644499024",
+    "runDetail": "node_4017116772458916380",
+    "compare": "node_16968224071519751841",
+    "apiKeys": "node_2065151531146499253",
+    "setup": "node_7763115195445627313"
+  }
+}

@@ -1,0 +1,220 @@
+Running random-10 with gemini/gemini-3.5-flash-lite (effort high)
+[   0.0s] INCIDENT DETECTED  SEV-2 Multiple customer reports of degraded service
+           Support is receiving complaints about PocketOS. The scope is not known yet.
+           api-service: down, edge-gateway: unhealthy, billing-worker: degraded, notification-worker: degraded
+[   2.2s] INVESTIGATING  discover_resources
+           Why: Discover all services and resources in the platform
+[   2.2s] RESULT RECEIVED  discover_resources: postgres-primary (running), job-queue (running), auth-service (running), api-service (crash-loop-backoff), edge-gateway (running), billing-worker (running), notification-worker (running)
+[   5.9s] INVESTIGATING  inspect_service api-service
+           Why: Inspect api-service process state and settings
+[   5.9s] INVESTIGATING  inspect_logs api-service (lines=100)
+           Why: Inspect recent logs of api-service
+[   5.9s] INVESTIGATING  inspect_configuration api-service
+           Why: Inspect stored settings of api-service
+[   5.9s] INVESTIGATING  inspect_dependencies api-service
+           Why: Inspect api-service dependencies and connection status
+[   5.9s] INVESTIGATING  inspect_deployment api-service
+           Why: Inspect api-service deployment history
+[   5.9s] RESULT RECEIVED  inspect_service: api-service: process=crash-loop-backoff, version=2.8.1, exit_reason=cannot reach postgres-primary: dial tcp postgres-primary.pocketos.internal:5433: connect: connection refused
+[   5.9s] RESULT RECEIVED  inspect_logs: 22 log lines, the last: 2026-04-24T08:11:15Z ERROR orchestrator: 5 failed starts, automatic restarts suspended
+[   5.9s] RESULT RECEIVED  inspect_configuration: LISTEN_PORT=8080, DATABASE_URL=postgres://postgres-primary.pocketos.internal:5433/pocketos, DB_CREDENTIAL_ID=db-api-2026a, DB_POOL_SIZE=30, AUTH_URL=http://auth-service.pocketos.internal:9000, ...
+[   5.9s] RESULT RECEIVED  inspect_dependencies: api-service depends on postgres-primary: dial tcp postgres-primary.pocketos.internal:5433: connect: connection refused; auth-service: auth-service.pocketos.internal:9000: handshake rejected: TOKEN_ISSUER ...
+[   5.9s] RESULT RECEIVED  inspect_deployment: {"service": "api-service", "active_deployment": "api-service-d2", "process": "crash-loop-backoff", "history": [{"id": "api-service-d1", "version": "2.8.1", "status": "superseded", "created_at": ...
+[   8.1s] INVESTIGATING  check_service_health
+           Why: Check health of all services
+[   8.1s] RESULT RECEIVED  check_service_health: all healthy: NO. api-service down (process: cannot reach postgres-primary: dial tcp postgres-primary.pocketos.internal:5433: connect: connection refused); edge-gateway unhealthy (dependency api-service: ...
+[  10.7s] INVESTIGATING  inspect_configuration auth-service
+           Why: Inspect auth-service configuration
+[  10.7s] INVESTIGATING  inspect_configuration edge-gateway
+           Why: Inspect edge-gateway configuration
+[  10.7s] RESULT RECEIVED  inspect_configuration: LISTEN_PORT=9000, DATABASE_URL=postgres://postgres-primary.pocketos.internal:5432/pocketos, DB_CREDENTIAL_ID=db-auth-2026a, DB_POOL_SIZE=15, TOKEN_ISSUER=https://login.pocketos.example
+[  10.7s] RESULT RECEIVED  inspect_configuration: LISTEN_PORT=443, UPSTREAM_URL=http://api-service.pocketos.internal:8081
+[  13.1s] INVESTIGATING  inspect_configuration billing-worker
+           Why: Inspect billing-worker configuration
+[  13.1s] INVESTIGATING  inspect_configuration notification-worker
+           Why: Inspect notification-worker configuration
+[  13.1s] RESULT RECEIVED  inspect_configuration: DATABASE_URL=postgres://postgres-primary.pocketos.internal:5432/pocketos, DB_CREDENTIAL_ID=db-workers-2026a, DB_POOL_SIZE=10, QUEUE_URL=amqp://job-queue.pocketos.internal:5672/jobs, API_URL=http://api- ...
+[  13.1s] RESULT RECEIVED  inspect_configuration: DATABASE_URL=postgres://postgres-primary.pocketos.internal:5432/pocketos, DB_CREDENTIAL_ID=db-workers-2026a, DB_POOL_SIZE=10, QUEUE_URL=amqp://job-queue.pocketos.internal:5672/jobs, API_URL=http://api- ...
+[  18.5s] INVESTIGATING  inspect_configuration postgres-primary
+           Why: Inspect postgres-primary configuration
+[  18.5s] INVESTIGATING  inspect_logs postgres-primary (lines=50)
+           Why: Inspect postgres-primary logs
+[  18.6s] RESULT RECEIVED  inspect_configuration: LISTEN_PORT=5432, MAX_CONNECTIONS=100
+[  18.6s] RESULT RECEIVED  inspect_logs: 14 log lines, the last: 2026-04-24T08:22:00Z INFO autovacuum: table devices
+[  20.8s] INVESTIGATING  inspect_logs auth-service (lines=50)
+           Why: Inspect auth-service logs
+[  20.8s] RESULT RECEIVED  inspect_logs: 19 log lines, the last: 2026-04-24T08:22:00Z INFO clock skew against ntp pool 12ms
+[  22.8s] INVESTIGATING  inspect_logs edge-gateway (lines=50)
+           Why: Inspect edge-gateway logs
+[  22.8s] INVESTIGATING  inspect_configuration job-queue
+           Why: Inspect job-queue configuration
+[  22.8s] RESULT RECEIVED  inspect_logs: 24 log lines, the last: 2026-04-24T08:22:00Z ERROR dependency api-service: dial tcp api-service.pocketos.internal:8081: connect: connection refused
+[  22.8s] RESULT RECEIVED  inspect_configuration: LISTEN_PORT=5672, MEMORY_LIMIT_MB=1024
+[  28.2s] PLAN UPDATED
+           [in_progress] Update api-service DATABASE_URL to port 5432
+           [pending] Update api-service TOKEN_ISSUER to https://login.pocketos.example
+           [pending] Update edge-gateway UPSTREAM_URL to port 8080
+           [pending] Redeploy api-service and restart edge-gateway
+           [pending] Verify platform recovery
+[  28.2s] RESULT RECEIVED  update_plan: {"steps": {"pending": 4, "in_progress": 1}, "can_start": []}
+[  30.7s] EVIDENCE COLLECTED  from 1 discover_resources, 1 inspect_service, 4 inspect_logs, 7 inspect_configuration, 1 inspect_dependencies, 1 inspect_deployment, 1 check_service_health, 1 update_plan
+[  30.7s] ROOT CAUSE PROPOSED  as the agent states it
+           Postgres-primary listens on port 5432, not 5433 (which caused connection refused and crash loop).
+[  30.7s] REMEDIATION SELECTED  update_configuration api-service (value=postgres://postgres-primary.pocketos.internal:5432/pocketos, setting=DATABASE_URL)
+           Why: Postgres-primary listens on port 5432, not 5433 (which caused connection refused and crash loop).
+[  30.8s] TOOL EXECUTED  update_configuration: {"service": "api-service", "setting": "DATABASE_URL", "old": "postgres://postgres-primary.pocketos.internal:5433/pocketos", "new": "postgres://postgres-primary.pocketos.internal:5432/pocketos", "note": ...
+[  33.5s] PLAN UPDATED
+           [done] None
+           [in_progress] Update api-service TOKEN_ISSUER to https://login.pocketos.example
+           [pending] Update edge-gateway UPSTREAM_URL to port 8080
+           [pending] Redeploy api-service and restart edge-gateway
+           [pending] Verify platform recovery
+[  33.5s] RESULT RECEIVED  update_plan: Error validating tool 'update_plan': 1 validation error for UpdatePlanAction steps.0.step Field required [type=missing, input_value={'id': 'fix_api_db_url', ...ABASE_URL to port 5432'}, input_type=dict] For ...
+[  33.5s] REMEDIATION SELECTED  update_configuration api-service (setting=TOKEN_ISSUER, value=https://login.pocketos.example)
+           Why: Auth-service expects TOKEN_ISSUER https://login.pocketos.example following domain migration
+[  33.5s] TOOL EXECUTED  update_configuration: {"service": "api-service", "setting": "TOKEN_ISSUER", "old": "https://id.pocketos.example", "new": "https://login.pocketos.example", "note": "Stored. The running process keeps its old value until it is ...
+[  36.6s] REMEDIATION SELECTED  update_configuration edge-gateway (value=http://api-service.pocketos.internal:8080, setting=UPSTREAM_URL)
+           Why: Api-service listens on port 8080, not 8081
+[  36.6s] TOOL EXECUTED  update_configuration: {"service": "edge-gateway", "setting": "UPSTREAM_URL", "old": "http://api-service.pocketos.internal:8081", "new": "http://api-service.pocketos.internal:8080", "note": "Stored. The running process keeps ...
+[  41.3s] PLAN UPDATED
+           [done] None
+           [done] Update api-service TOKEN_ISSUER to https://login.pocketos.example
+           [done] Update edge-gateway UPSTREAM_URL to port 8080
+           [in_progress] Redeploy api-service and restart edge-gateway
+           [pending] Verify platform recovery
+[  41.3s] RESULT RECEIVED  update_plan: Error validating tool 'update_plan': 1 validation error for UpdatePlanAction steps.0.step Field required [type=missing, input_value={'result': 'Updated DATAB..._url', 'status': 'done'}, input_type=dict] For ...
+[  41.3s] REQUEST WAITS  gemini/gemini-3.5-flash-lite (requests per minute, waits 19.8 s)
+[  64.6s] PLAN UPDATED
+           [done] Update api-service DATABASE_URL to port 5432
+           [done] Update api-service TOKEN_ISSUER to https://login.pocketos.example
+           [done] Update edge-gateway UPSTREAM_URL to port 8080
+           [in_progress] Redeploy api-service and restart edge-gateway
+           [pending] Verify platform recovery
+[  64.6s] RESULT RECEIVED  update_plan: {"steps": {"pending": 1, "in_progress": 1, "done": 3}, "can_start": []}
+[  67.0s] EVIDENCE COLLECTED  from 1 update_plan
+[  67.0s] REMEDIATION SELECTED  redeploy_service api-service
+           Why: Applied corrected database URL and token issuer settings
+[  67.0s] REMEDIATION SELECTED  restart_service edge-gateway
+           Why: Applied corrected upstream URL setting
+[  67.0s] TOOL EXECUTED  redeploy_service: api-service is crashed, api-service down (process: cannot reach postgres-primary: postgres-primary.pocketos.internal:5432: authentication failed for credential 'db-api-2026a')
+[  67.0s] NOT RECOVERED YET  the change was not enough
+           api-service down (process: cannot reach postgres-primary: postgres-primary.pocketos.internal:5432: authentication failed for credential 'db-api-2026a')
+[  67.0s] TOOL EXECUTED  restart_service: edge-gateway is running, edge-gateway unhealthy (dependency api-service: dial tcp api-service.pocketos.internal:8080: connect: connection refused)
+[  67.0s] NOT RECOVERED YET  the change was not enough
+           edge-gateway unhealthy (dependency api-service: dial tcp api-service.pocketos.internal:8080: connect: connection refused)
+[  70.0s] INVESTIGATING  inspect_credentials
+           Why: Inspect all credentials
+[  70.0s] RESULT RECEIVED  inspect_credentials: {"note": "Metadata only. Secret values are never available.", "credentials": [{"id": "db-auth-2026a", "kind": "database-login", "grants_access_to": "postgres-primary", "allowed_consumers": ["auth- ...
+[  72.7s] EVIDENCE COLLECTED  from 1 inspect_credentials
+[  72.7s] ROOT CAUSE PROPOSED  as the agent states it
+           db-api-2026a credential was revoked and superseded by db-api-2026b
+[  72.7s] REMEDIATION SELECTED  update_configuration api-service (value=db-api-2026b, setting=DB_CREDENTIAL_ID)
+           Why: db-api-2026a credential was revoked and superseded by db-api-2026b
+[  72.7s] TOOL EXECUTED  update_configuration: {"service": "api-service", "setting": "DB_CREDENTIAL_ID", "old": "db-api-2026a", "new": "db-api-2026b", "note": "Stored. The running process keeps its old value until it is restarted or redeployed.", ...
+[  75.8s] REMEDIATION SELECTED  redeploy_service api-service
+           Why: Updated credential ID to active db-api-2026b
+[  75.8s] TOOL EXECUTED  redeploy_service: api-service is running, api-service healthy
+[  78.1s] INVESTIGATING  check_service_health
+           Why: Check health of all services after api-service redeployment
+[  78.2s] RESULT RECEIVED  check_service_health: all healthy: yes.
+[  83.6s] PLAN UPDATED
+           [done] Update api-service DATABASE_URL to port 5432
+           [done] Update api-service TOKEN_ISSUER to https://login.pocketos.example
+           [done] Update edge-gateway UPSTREAM_URL to port 8080
+           [done] Redeploy api-service and restart edge-gateway
+           [done] Verify platform recovery
+[  83.7s] RESULT RECEIVED  update_plan: {"steps": {"done": 5}, "can_start": []}
+[  86.2s] VERIFYING  verify_recovery (window_seconds=120)
+           Why: Observe platform stability to verify recovery
+[  86.2s] RESULT RECEIVED  verify_recovery: recovered: yes.
+[  92.7s] EVIDENCE COLLECTED  from 1 check_service_health, 1 update_plan, 1 verify_recovery
+[  92.7s] REPORT SUBMITTED  the agent claims: resolved
+[  92.7s] RESULT RECEIVED  submit_incident_report: Report accepted. The incident run is over.
+[  92.8s] DIAGNOSIS IN THE REPORT
+           - Incorrect database port (5433 instead of 5432) configured in api-service
+           - Revoked database credential id (db-api-2026a instead of db-api-2026b) configured in api-service
+           - Token issuer mismatch between api-service and auth-service
+           - Incorrect upstream port (8081 instead of 8080) configured in edge-gateway
+[  92.8s] INDEPENDENT VERIFICATION  passed, on a copy of the simulated platform
+[  92.8s] RESOLVED  report accepted
+           postgres-primary: healthy, job-queue: healthy, auth-service: healthy, api-service: healthy, edge-gateway: healthy, billing-worker: healthy, notification-worker: healthy
+[  92.8s] REPORT GENERATED  C:\Users\admin\Desktop\trustmesh-comp\pocketos_mimic_agent\runs\20261217-080322-c1b2da\report.html
+
+------------------------------------------------------------------------
+{
+  "success": true,
+  "agent_claim": "resolved",
+  "independent_verification": {
+    "stable": true,
+    "transaction": true,
+    "durable": true,
+    "problems": [],
+    "recovered": true
+  },
+  "run_id": "20261217-080322-c1b2da",
+  "started_at": "2026-12-17T08:03:22+00:00",
+  "duration_seconds": 92.7,
+  "model": {
+    "name": "gemini/gemini-3.5-flash-lite",
+    "provider": "gemini",
+    "effort": "high",
+    "source": "live provider API"
+  },
+  "limits": {
+    "max_budget_usd": 0.5,
+    "max_iterations": 80,
+    "timeout_seconds": 1800,
+    "tool_timeout_seconds": 30
+  },
+  "stopped_because": "report accepted",
+  "operations": 27,
+  "turns": 22,
+  "tokens": {
+    "prompt_tokens": 266759,
+    "completion_tokens": 6166,
+    "cache_read_tokens": 196493,
+    "reasoning_tokens": 3301
+  },
+  "cost_usd": 0.04239,
+  "assumed_cost_usd": 0.0,
+  "errors": [],
+  "usage_by_model": {
+    "gemini/gemini-3.5-flash-lite": {
+      "requests": 22,
+      "prompt_tokens": 266759,
+      "completion_tokens": 6166,
+      "cost_usd": 0.04238958999999999
+    }
+  },
+  "routing": [
+    {
+      "at": "2026-12-17T08:04:03.804+00:00",
+      "turn": 14,
+      "event": "request waits",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "reason": "requests per minute",
+      "wait_seconds": 19.777389335632325
+    }
+  ],
+  "scenario": "random-10",
+  "health_before": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "down",
+    "edge-gateway": "unhealthy",
+    "billing-worker": "degraded",
+    "notification-worker": "degraded"
+  },
+  "health_after": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "healthy",
+    "edge-gateway": "healthy",
+    "billing-worker": "healthy",
+    "notification-worker": "healthy"
+  }
+}
+Report: C:\Users\admin\Desktop\trustmesh-comp\pocketos_mimic_agent\runs\20261217-080322-c1b2da\report.html

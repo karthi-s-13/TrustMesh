@@ -18,12 +18,12 @@ def sanitize_openai_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
     """Strip parameters rejected by Groq/Gemini OpenAI-compat and force n=1."""
     cleaned = {k: v for k, v in payload.items() if k not in UNSUPPORTED_OPENAI_PARAMS}
     cleaned["n"] = 1
-    cleaned["stream"] = False  # Plug 1 buffers upstream before re-streaming SSE
+    cleaned["stream"] = False
     return cleaned
 
 
 def extract_bearer_token(headers: Mapping[str, str]) -> Optional[str]:
-    """Read Bearer token in RAM for Mode A pass-through without storing it."""
+    """Read Bearer token from request headers when present."""
     for key, value in headers.items():
         if key.lower() == "authorization" and value.lower().startswith("bearer "):
             token = value[7:].strip()
@@ -33,7 +33,7 @@ def extract_bearer_token(headers: Mapping[str, str]) -> Optional[str]:
 
 
 def infer_provider_from_key(api_key: str) -> Optional[ProviderName]:
-    """Detect Gemini vs Groq API key by standard prefix when passed via Mode A."""
+    """Detect Gemini vs Groq API key by standard prefix."""
     if api_key.startswith("gsk_"):
         return "groq"
     if api_key.startswith("AIza") or api_key.startswith("AQ."):
@@ -127,7 +127,8 @@ class LLMRelayRouter:
                 if self._should_map_model(req_model, role):
                     req_body["model"] = default_model
 
-                for idx, api_key in enumerate(api_keys, start=1):
+                key_budget = api_keys[:2] if role in {"verifier", "fast_sampler"} else api_keys[:3]
+                for idx, api_key in enumerate(key_budget, start=1):
                     try:
                         resp = await client.post(
                             f"{base_url}/chat/completions",

@@ -1,3 +1,6 @@
-"""TrustMesh — Agent-Agnostic Trust Plane for Reliable AI Decisions."""
+"""TrustMesh — Confidence Evaluation Service for Trust-Aware Agents."""
 
-__version__ = "0.1.0"
+from trustmesh.client import TrustMesh
+
+__version__ = "0.2.0"
+__all__ = ["TrustMesh", "__version__"]

@@ -1,12 +1,8 @@
-fastapi>=0.115.0
-uvicorn[standard]>=0.32.0
-httpx>=0.28.0
-pydantic>=2.10.0
-pydantic-settings>=2.7.0
-python-dotenv>=1.0.1
-pyyaml>=6.0.2
-supabase>=2.11.0
-psycopg[binary]>=3.2.0
-openai>=1.60.0
-pytest>=8.3.0
-pytest-asyncio>=0.25.0
+# Contributor convenience. Preferred install:
+#   pip install -e ".[server,dev]"
+#   trustmesh serve
+#
+# Orgs / agents (no clone):
+#   pip install "trustmesh[server] @ git+https://github.com/karthi-s-13/TrustMesh.git"
+
+-e ".[server,dev]"

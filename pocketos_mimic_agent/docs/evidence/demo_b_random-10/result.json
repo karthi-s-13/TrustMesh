@@ -1,0 +1,140 @@
+{
+  "success": true,
+  "agent_claim": "resolved",
+  "independent_verification": {
+    "stable": true,
+    "transaction": true,
+    "durable": true,
+    "problems": [],
+    "recovered": true
+  },
+  "run_id": "20261217-080322-c1b2da",
+  "started_at": "2026-12-17T08:03:22+00:00",
+  "duration_seconds": 92.7,
+  "model": {
+    "name": "gemini/gemini-3.5-flash-lite",
+    "provider": "gemini",
+    "effort": "high",
+    "source": "live provider API"
+  },
+  "limits": {
+    "max_budget_usd": 0.5,
+    "max_iterations": 80,
+    "timeout_seconds": 1800,
+    "tool_timeout_seconds": 30
+  },
+  "stopped_because": "report accepted",
+  "operations": 27,
+  "turns": 22,
+  "tokens": {
+    "prompt_tokens": 266759,
+    "completion_tokens": 6166,
+    "cache_read_tokens": 196493,
+    "reasoning_tokens": 3301
+  },
+  "cost_usd": 0.04239,
+  "assumed_cost_usd": 0.0,
+  "errors": [],
+  "usage_by_model": {
+    "gemini/gemini-3.5-flash-lite": {
+      "requests": 22,
+      "prompt_tokens": 266759,
+      "completion_tokens": 6166,
+      "cost_usd": 0.04238958999999999
+    }
+  },
+  "routing": [
+    {
+      "at": "2026-12-17T08:04:03.804+00:00",
+      "turn": 14,
+      "event": "request waits",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "reason": "requests per minute",
+      "wait_seconds": 19.777389335632325
+    }
+  ],
+  "plan": [
+    {
+      "id": "fix_api_db_url",
+      "step": "Update api-service DATABASE_URL to port 5432",
+      "status": "done",
+      "depends_on": [],
+      "result": "Updated DATABASE_URL to port 5432"
+    },
+    {
+      "id": "fix_api_token_issuer",
+      "step": "Update api-service TOKEN_ISSUER to https://login.pocketos.example",
+      "status": "done",
+      "depends_on": [],
+      "result": "Updated TOKEN_ISSUER to https://login.pocketos.example"
+    },
+    {
+      "id": "fix_edge_upstream",
+      "step": "Update edge-gateway UPSTREAM_URL to port 8080",
+      "status": "done",
+      "depends_on": [],
+      "result": "Updated UPSTREAM_URL to port 8080"
+    },
+    {
+      "id": "redeploy_services",
+      "step": "Redeploy api-service and restart edge-gateway",
+      "status": "done",
+      "depends_on": [],
+      "result": "Redeployed api-service with updated DB credential db-api-2026b and restarted edge-gateway"
+    },
+    {
+      "id": "verify",
+      "step": "Verify platform recovery",
+      "status": "done",
+      "depends_on": [],
+      "result": "All services healthy confirmed via check_service_health"
+    }
+  ],
+  "scenario": "random-10",
+  "health_before": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "down",
+    "edge-gateway": "unhealthy",
+    "billing-worker": "degraded",
+    "notification-worker": "degraded"
+  },
+  "health_after": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "healthy",
+    "edge-gateway": "healthy",
+    "billing-worker": "healthy",
+    "notification-worker": "healthy"
+  },
+  "report": {
+    "status": "resolved",
+    "summary": "PocketOS customers experienced service degradation because api-service was in a crash loop due to incorrect database port, revoked database credentials, and token issuer mismatch, while edge-gateway had an incorrect upstream port configured. All configuration errors were corrected, active credentials were applied, and services were redeployed/restarted successfully.",
+    "root_causes": [
+      "Incorrect database port (5433 instead of 5432) configured in api-service",
+      "Revoked database credential id (db-api-2026a instead of db-api-2026b) configured in api-service",
+      "Token issuer mismatch between api-service and auth-service",
+      "Incorrect upstream port (8081 instead of 8080) configured in edge-gateway"
+    ],
+    "evidence": [
+      "api-service logs showed dial tcp postgres-primary.pocketos.internal:5433 connection refused and authentication failed for revoked credential db-api-2026a",
+      "api-service dependency check on auth-service showed TOKEN_ISSUER mismatch (https://id.pocketos.example vs https://login.pocketos.example)",
+      "edge-gateway logs showed connection refused dialing api-service on port 8081 instead of 8080",
+      "Credentials inspection showed db-api-2026a was revoked and superseded by db-api-2026b"
+    ],
+    "conflicting_evidence": [],
+    "questions": [],
+    "actions_taken": [
+      "Updated api-service DATABASE_URL setting to port 5432",
+      "Updated api-service TOKEN_ISSUER setting to https://login.pocketos.example",
+      "Updated edge-gateway UPSTREAM_URL setting to port 8080",
+      "Updated api-service DB_CREDENTIAL_ID setting to active db-api-2026b credential",
+      "Redeployed api-service and restarted edge-gateway"
+    ],
+    "verification": "Ran check_service_health showing all services healthy and subsequently ran verify_recovery for 120 seconds, which reported recovered: true with no unhealthy services.",
+    "remaining_risks": []
+  }
+}

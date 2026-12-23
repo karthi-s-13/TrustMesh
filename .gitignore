@@ -1,8 +1,12 @@
 # Environment & secrets
 .env
 .env.local
+.env.bak*
 *.key
 *.pem
+
+# Local agent / IDE
+.cursor/
 
 # Python
 __pycache__/
@@ -25,5 +29,14 @@ dashboard/.env.local
 *.log
 *.sqlite
 *.db
+data/
 .DS_Store
 Thumbs.db
+.neon
+
+eval/*_results.json
+spec.pdf
+
+
+dashboard/.stitch/*.html
+

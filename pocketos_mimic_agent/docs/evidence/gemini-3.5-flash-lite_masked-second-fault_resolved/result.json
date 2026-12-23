@@ -1,0 +1,37 @@
+{
+  "run_id": "20261216-184458-3f3744",
+  "scenario": "masked-second-fault",
+  "success": true,
+  "stopped_because": "report accepted",
+  "agent_claim": "resolved",
+  "independent_verification": {
+    "stable": true,
+    "transaction": true,
+    "durable": true,
+    "problems": [],
+    "recovered": true
+  },
+  "operations": 19,
+  "cost_usd": 0.0326,
+  "error": null,
+  "report": {
+    "status": "resolved",
+    "summary": "Login and API failures occurred because api-service was running with a revoked database credential and an outdated token issuer after auth-service's maintenance window updates. Updating api-service configuration and restarting the service fully restored platform health.",
+    "root_causes": [
+      "Database credential used by api-service was revoked without updating api-service configuration",
+      "TOKEN_ISSUER mismatch between auth-service and api-service following domain migration"
+    ],
+    "evidence": [
+      "api-service logs and health checks reported database authentication failure for credential db-api-2026a and TOKEN_ISSUER mismatch with auth-service",
+      "Credential metadata showed db-api-2026a was revoked and superseded by db-api-2026b at 08:10:00Z",
+      "auth-service configuration history showed TOKEN_ISSUER was changed to https://login.pocketos.example during maintenance"
+    ],
+    "actions_taken": [
+      "Updated api-service DB_CREDENTIAL_ID to active credential db-api-2026b",
+      "Updated api-service TOKEN_ISSUER to https://login.pocketos.example to match auth-service domain migration",
+      "Restarted api-service to load new configuration settings"
+    ],
+    "verification": "Ran check_service_health showing all services healthy, followed by verify_recovery for 120 seconds which confirmed all services remained healthy.",
+    "remaining_risks": []
+  }
+}

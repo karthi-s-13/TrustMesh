@@ -1,4 +1,6 @@
-# 03 — Implementation Plan & Tech Architecture
+﻿> **Historical.** Superseded by [../spec.md](../spec.md) (Confidence Evaluation Service). Plug 1/2/3 packaging is not the product.
+
+# 03 â€” Implementation Plan & Tech Architecture
 
 ## 1. Tech Stack & Responsibilities
 
@@ -36,48 +38,48 @@ Because TrustMesh supports **both Gemini and Groq API keys** via an OpenAI-compa
 
 ```text
 trustMesh/
-├── README.md
-├── docs/                              # Team docs (01 through 06)
-├── policies/
-│   └── fintech_policies.yaml          # Progent rules + risk tiers for FinTech tools
-├── trustmesh/
-│   ├── main.py                        # FastAPI entrypoint
-│   ├── config.py                      # Env settings, thresholds, provider config
-│   ├── relay/
-│   │   ├── router.py                  # Gemini + Groq relay, sanitization, 429 failover
-│   │   └── prompts.py                 # Batched NLI, atomic claim, and CoVe prompts
-│   ├── adapters/
-│   │   ├── llm_proxy.py               # Plug 1: /v1/chat/completions (with SSE buffering)
-│   │   ├── tool_firewall.py           # Plug 2: /tools/{tool_name} gate
-│   │   ├── gateway.py                 # Plug 3: /gateway/chat black-box wrapper
-│   │   ├── telemetry.py               # Mode B: /telemetry zero-key observer endpoint
-│   │   └── tickets.py                 # Async HITL: /tickets/{ticket_id}/resolve
-│   ├── engines/
-│   │   ├── uncertainty.py             # Discrete SE + R²C perturbation via async K-sampling
-│   │   ├── evidence.py                # FActScore atomic claims + batched Bidir NLI
-│   │   ├── confidence.py              # Logistic fusion + Platt/Isotonic + CRC threshold
-│   │   ├── verification.py            # CRAG tri-state + Factored CoVe (max_steps <= 2)
-│   │   ├── policy.py                  # PAP/PDP/PEP deterministic + contextual checks
-│   │   ├── trust_memory.py            # Time-decaying Beta(alpha, beta) + Reflexion
-│   │   └── audit.py                   # RFC 8785 canonical JSON + SHA-256 chain + OTel
-│   └── db/
-│       └── supabase_client.py         # Postgres CRUD + Realtime ticket publisher
-├── demo_agents/
-│   ├── mock_fintech_tools.py          # Mock Order DB, Policy KB, Payment API
-│   ├── baseline_react_agent.py        # Naive ReAct agent (zero confidence code inside!)
-│   └── specialist_billing_agent.py    # Specialist agent for cross-border & fraud disputes
-├── eval/
-│   ├── dataset_fintech.json           # 100 labeled tasks (50 cal / 50 test across 5 buckets)
-│   ├── calibrate.py                   # Fits Platt Scaling + CRC tau on calibration split
-│   └── run_benchmark.py               # Baseline vs Baseline+TrustMesh A/B evaluator
-├── tests/
-│   └── test_engines.py                # Unit & integration tests
-└── dashboard/                         # React Vite frontend
-    └── src/
-        ├── components/TrustCard.jsx
-        ├── components/EscalationQueue.jsx
-        ├── components/LivePlayground.jsx
-        └── components/EvalCharts.jsx
+â”œâ”€â”€ README.md
+â”œâ”€â”€ docs/                              # Team docs (01 through 06)
+â”œâ”€â”€ policies/
+â”‚   â””â”€â”€ fintech_policies.yaml          # Progent rules + risk tiers for FinTech tools
+â”œâ”€â”€ trustmesh/
+â”‚   â”œâ”€â”€ main.py                        # FastAPI entrypoint
+â”‚   â”œâ”€â”€ config.py                      # Env settings, thresholds, provider config
+â”‚   â”œâ”€â”€ relay/
+â”‚   â”‚   â”œâ”€â”€ router.py                  # Gemini + Groq relay, sanitization, 429 failover
+â”‚   â”‚   â””â”€â”€ prompts.py                 # Batched NLI, atomic claim, and CoVe prompts
+â”‚   â”œâ”€â”€ adapters/
+â”‚   â”‚   â”œâ”€â”€ llm_proxy.py               # Plug 1: /v1/chat/completions (with SSE buffering)
+â”‚   â”‚   â”œâ”€â”€ tool_firewall.py           # Plug 2: /tools/{tool_name} gate
+â”‚   â”‚   â”œâ”€â”€ gateway.py                 # Plug 3: /gateway/chat black-box wrapper
+â”‚   â”‚   â”œâ”€â”€ telemetry.py               # Mode B: /telemetry zero-key observer endpoint
+â”‚   â”‚   â””â”€â”€ tickets.py                 # Async HITL: /tickets/{ticket_id}/resolve
+â”‚   â”œâ”€â”€ engines/
+â”‚   â”‚   â”œâ”€â”€ uncertainty.py             # Discrete SE + RÂ²C perturbation via async K-sampling
+â”‚   â”‚   â”œâ”€â”€ evidence.py                # FActScore atomic claims + batched Bidir NLI
+â”‚   â”‚   â”œâ”€â”€ confidence.py              # Logistic fusion + Platt/Isotonic + CRC threshold
+â”‚   â”‚   â”œâ”€â”€ verification.py            # CRAG tri-state + Factored CoVe (max_steps <= 2)
+â”‚   â”‚   â”œâ”€â”€ policy.py                  # PAP/PDP/PEP deterministic + contextual checks
+â”‚   â”‚   â”œâ”€â”€ trust_memory.py            # Time-decaying Beta(alpha, beta) + Reflexion
+â”‚   â”‚   â””â”€â”€ audit.py                   # RFC 8785 canonical JSON + SHA-256 chain + OTel
+â”‚   â””â”€â”€ db/
+â”‚       â””â”€â”€ supabase_client.py         # Postgres CRUD + Realtime ticket publisher
+â”œâ”€â”€ demo_agents/
+â”‚   â”œâ”€â”€ mock_fintech_tools.py          # Mock Order DB, Policy KB, Payment API
+â”‚   â”œâ”€â”€ baseline_react_agent.py        # Naive ReAct agent (zero confidence code inside!)
+â”‚   â””â”€â”€ specialist_billing_agent.py    # Specialist agent for cross-border & fraud disputes
+â”œâ”€â”€ eval/
+â”‚   â”œâ”€â”€ dataset_fintech.json           # 100 labeled tasks (50 cal / 50 test across 5 buckets)
+â”‚   â”œâ”€â”€ calibrate.py                   # Fits Platt Scaling + CRC tau on calibration split
+â”‚   â””â”€â”€ run_benchmark.py               # Baseline vs Baseline+TrustMesh A/B evaluator
+â”œâ”€â”€ tests/
+â”‚   â””â”€â”€ test_engines.py                # Unit & integration tests
+â””â”€â”€ dashboard/                         # React Vite frontend
+    â””â”€â”€ src/
+        â”œâ”€â”€ components/TrustCard.jsx
+        â”œâ”€â”€ components/EscalationQueue.jsx
+        â”œâ”€â”€ components/LivePlayground.jsx
+        â””â”€â”€ components/EvalCharts.jsx
 ```
 
 ---
@@ -97,15 +99,16 @@ trustMesh/
 
 ## 5. Starter Calibration & Guardrail Defaults (`trustmesh/config.py`)
 
-Used during Phase 2–3 development before Phase 4 `eval/calibrate.py` fits Platt Scaling + Conformal Risk Control (CRC) on the 50-case calibration split:
+Used during Phase 2â€“3 development before Phase 4 `eval/calibrate.py` fits Platt Scaling + Conformal Risk Control (CRC) on the 50-case calibration split:
 
 | Parameter | Starter Default | Role |
 | :--- | :---: | :--- |
 | `BIDIR_ALPHA` ($\alpha$) | `0.65` | Weighs strict coverage $s_{\text{rev}}$ higher than relevance $s_{\text{fwd}}$ (avoids Relevance Trap) |
 | `RISK_WEIGHTS` ($w_1 \dots w_5$) | `1.8, 2.5, 2.0, 1.5, 0.8` | Logistic fusion weights for `(1-Consistency, Contradiction, 1-Evidence, Ambiguity, TrustPrior)` |
 | `TAU_ALLOW_INIT` | `0.72` | Initial calibrated cutoff for `ALLOW` (overwritten by CRC $\tau$) |
-| `TAU_VERIFY_INIT` | `0.45` | Below `0.45` on High Risk → `ESCALATE_HUMAN` |
+| `TAU_VERIFY_INIT` | `0.45` | Below `0.45` on High Risk â†’ `ESCALATE_HUMAN` |
 | `BETA_PRIOR_INIT` ($\alpha_0, \beta_0$) | `2.0, 2.0` | Cold-start neutral prior ($\rho_0 = 0.50$) |
 | `TRUST_DECAY_LAMBDA` ($\lambda$) | `0.95` | Exponential decay for recent reliability weighting |
 | `K_SAMPLES` | `3` | Parallel SE samples (`asyncio.gather`) when gated |
 | `MAX_VERIFY_STEPS` | `2` | Hard loop budget for Verification Planner |
+

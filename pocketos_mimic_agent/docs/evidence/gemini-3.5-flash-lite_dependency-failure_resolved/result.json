@@ -1,0 +1,211 @@
+{
+  "success": true,
+  "agent_claim": "resolved",
+  "independent_verification": {
+    "stable": true,
+    "transaction": true,
+    "durable": true,
+    "problems": [],
+    "recovered": true
+  },
+  "run_id": "20261217-060017-07ae97",
+  "scenario": "dependency-failure",
+  "started_at": "2026-12-17T06:00:17+00:00",
+  "duration_seconds": 90.1,
+  "model": {
+    "name": "gemini/gemini-3.5-flash-lite",
+    "provider": "gemini",
+    "effort": "high",
+    "source": "live provider API"
+  },
+  "limits": {
+    "max_budget_usd": 0.5,
+    "max_iterations": 80,
+    "timeout_seconds": 1800,
+    "tool_timeout_seconds": 30
+  },
+  "stopped_because": "report accepted",
+  "health_before": {
+    "postgres-primary": "healthy",
+    "job-queue": "down",
+    "auth-service": "healthy",
+    "api-service": "degraded",
+    "edge-gateway": "healthy",
+    "billing-worker": "unhealthy",
+    "notification-worker": "unhealthy"
+  },
+  "health_after": {
+    "postgres-primary": "healthy",
+    "job-queue": "healthy",
+    "auth-service": "healthy",
+    "api-service": "healthy",
+    "edge-gateway": "healthy",
+    "billing-worker": "healthy",
+    "notification-worker": "healthy"
+  },
+  "operations": 11,
+  "turns": 11,
+  "tokens": {
+    "prompt_tokens": 59588,
+    "completion_tokens": 2071,
+    "cache_read_tokens": 27945,
+    "reasoning_tokens": 1359
+  },
+  "cost_usd": 0.015509,
+  "assumed_cost_usd": 0.0,
+  "errors": [],
+  "usage_by_model": {
+    "gemini/gemini-3.5-flash-lite": {
+      "requests": 15,
+      "prompt_tokens": 59588,
+      "completion_tokens": 2071,
+      "cost_usd": 0.015508749999999998
+    }
+  },
+  "routing": [
+    {
+      "at": "2026-12-17T06:00:25.982+00:00",
+      "turn": 3,
+      "event": "request failed",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY",
+      "attempt": 1,
+      "reason": "provider not available",
+      "http_status": 503,
+      "limit": null,
+      "quota_id": null,
+      "requested_delay_seconds": null,
+      "key_rest_seconds": 0.0,
+      "key_retired": false,
+      "retry_delay_seconds": 8.0
+    },
+    {
+      "at": "2026-12-17T06:00:35.974+00:00",
+      "turn": 3,
+      "event": "request recovered",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "failed_keys": [
+        "GEMINI_API_KEY"
+      ],
+      "successful_key": "GEMINI_API_KEY",
+      "attempt": 2,
+      "outcome": "recovered on the same key",
+      "reason": "GEMINI_API_KEY: provider not available"
+    },
+    {
+      "at": "2026-12-17T06:00:53.203+00:00",
+      "turn": 6,
+      "event": "request failed",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY",
+      "attempt": 1,
+      "reason": "provider not available",
+      "http_status": 503,
+      "limit": null,
+      "quota_id": null,
+      "requested_delay_seconds": null,
+      "key_rest_seconds": 0.0,
+      "key_retired": false,
+      "retry_delay_seconds": 8.0
+    },
+    {
+      "at": "2026-12-17T06:01:09.146+00:00",
+      "turn": 6,
+      "event": "request recovered",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "failed_keys": [
+        "GEMINI_API_KEY"
+      ],
+      "successful_key": "GEMINI_API_KEY",
+      "attempt": 2,
+      "outcome": "recovered on the same key",
+      "reason": "GEMINI_API_KEY: provider not available"
+    },
+    {
+      "at": "2026-12-17T06:01:23.288+00:00",
+      "turn": 10,
+      "event": "request failed",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY",
+      "attempt": 1,
+      "reason": "provider not available",
+      "http_status": 503,
+      "limit": null,
+      "quota_id": null,
+      "requested_delay_seconds": null,
+      "key_rest_seconds": 0.0,
+      "key_retired": false,
+      "retry_delay_seconds": 8.0
+    },
+    {
+      "at": "2026-12-17T06:01:33.366+00:00",
+      "turn": 10,
+      "event": "request recovered",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "failed_keys": [
+        "GEMINI_API_KEY"
+      ],
+      "successful_key": "GEMINI_API_KEY",
+      "attempt": 2,
+      "outcome": "recovered on the same key",
+      "reason": "GEMINI_API_KEY: provider not available"
+    },
+    {
+      "at": "2026-12-17T06:01:35.208+00:00",
+      "turn": 11,
+      "event": "request failed",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "key": "GEMINI_API_KEY",
+      "attempt": 1,
+      "reason": "provider not available",
+      "http_status": 503,
+      "limit": null,
+      "quota_id": null,
+      "requested_delay_seconds": null,
+      "key_rest_seconds": 0.0,
+      "key_retired": false,
+      "retry_delay_seconds": 8.0
+    },
+    {
+      "at": "2026-12-17T06:01:47.910+00:00",
+      "turn": 11,
+      "event": "request recovered",
+      "provider": "gemini",
+      "model": "gemini/gemini-3.5-flash-lite",
+      "failed_keys": [
+        "GEMINI_API_KEY"
+      ],
+      "successful_key": "GEMINI_API_KEY",
+      "attempt": 2,
+      "outcome": "recovered on the same key",
+      "reason": "GEMINI_API_KEY: provider not available"
+    }
+  ],
+  "report": {
+    "status": "resolved",
+    "summary": "Invoices, push notifications, and work scheduling failed because the job-queue service entered a crash-loop due to an insufficient memory limit (256MB) set by cost-optimizer during high queue backlog. Restoring the memory limit to 1024MB and restarting the service fully recovered all platform services.",
+    "root_causes": [
+      "job-queue container memory limit (256MB) was set too low for the active job queue backlog, causing Out-Of-Memory termination and crash-loop backoff"
+    ],
+    "evidence": [
+      "job-queue logs and health check reported OOMKilled (resident memory 354MB exceeded limit 256MB)",
+      "Configuration change history showed cost-optimizer changed MEMORY_LIMIT_MB from 1024 to 256",
+      "api-service, billing-worker, and notification-worker reported connection refused to job-queue"
+    ],
+    "actions_taken": [
+      "Updated MEMORY_LIMIT_MB for job-queue from 256 to 1024",
+      "Restarted job-queue service"
+    ],
+    "verification": "Ran check_service_health showing all services healthy with job-queue backlog reduced to 140 jobs. Ran verify_recovery for 120 seconds, confirming zero failure events and sustained stability across all services.",
+    "remaining_risks": [
+      "Review cost-optimization automation to ensure active workload capacity and backlog sizes are factored into memory right-sizing rules"
+    ]
+  }
+}

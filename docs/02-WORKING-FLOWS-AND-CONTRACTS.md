@@ -1,4 +1,6 @@
-# 02 — Runtime Working Flows & API Contracts
+﻿> **Historical.** Superseded by [../spec.md](../spec.md) (Confidence Evaluation Service). Plug 1/2/3 packaging is not the product.
+
+# 02 â€” Runtime Working Flows & API Contracts
 
 This document defines **exactly how requests move** through TrustMesh when attached to an unmodified external FinTech/E-Commerce agent, plus the shared JSON contracts used across backend, agent adapters, and the React dashboard.
 
@@ -26,33 +28,33 @@ Standard `/v1/chat/completions` payloads do not carry a `session_id`. TrustMesh 
 
 ## 2. Four Canonical Runtime Flows (FinTech Domain)
 
-### Flow 1 — High Confidence Fast Path (`ALLOW`)
+### Flow 1 â€” High Confidence Fast Path (`ALLOW`)
 **Query:** *"What is your return window for unopened electronics?"*
-1. **External Agent → Plug 1 (`POST /v1/chat/completions`):** Sends conversation with Policy KB context.
+1. **External Agent â†’ Plug 1 (`POST /v1/chat/completions`):** Sends conversation with Policy KB context.
 2. **Uncertainty Engine:** Low ambiguity; Trust Memory prior $\rho$ is high (`0.91`).
-3. **Relay → LLM:** Single primary call (no expensive $K$-sampling needed on low-risk read-only query).
+3. **Relay â†’ LLM:** Single primary call (no expensive $K$-sampling needed on low-risk read-only query).
 4. **Evidence Analyzer:** Draft claim *"30 days for unopened electronics"* directly matches retrieved `return_policy_v2` snippet.
 5. **Confidence Engine:** $c_t^{\text{cal}} = 0.93 \ge \tau$.
-6. **Decision:** `ALLOW` → Returns answer + **Trust Card** (`0.93 — High`, grounded in `return_policy_v2`) + logs hash-chained certificate to Supabase.
+6. **Decision:** `ALLOW` â†’ Returns answer + **Trust Card** (`0.93 â€” High`, grounded in `return_policy_v2`) + logs hash-chained certificate to Supabase.
 
-### Flow 2 — Medium Confidence / Missing Evidence (`REQUIRE_VERIFICATION`)
+### Flow 2 â€” Medium Confidence / Missing Evidence (`REQUIRE_VERIFICATION`)
 **Query:** *"Is order #1042 eligible for an instant refund?"*
-1. **External Agent → Plug 1:** LLM drafts an ungrounded guess (*"Yes, orders are usually eligible within 30 days"*) **without calling `get_order`**.
+1. **External Agent â†’ Plug 1:** LLM drafts an ungrounded guess (*"Yes, orders are usually eligible within 30 days"*) **without calling `get_order`**.
 2. **Evidence Analyzer:** Detects claim about `order #1042` with **0 supporting tool outputs** in `messages[]`.
 3. **Uncertainty Engine ($K=3$ parallel samples via Groq):** Samples diverge on eligibility assumptions (`SE` rises).
 4. **Verification Planner (CRAG = Incorrect/Missing):** Intercepts before returning to user (`verify_step = 1 <= 2`). Forces/injects a `get_order(order_id="1042")` verification step (or runs Factored CoVe).
-5. **Plug 2 executes `get_order` (LOW risk)** → Returns `{"status": "delivered", "days_since_delivery": 42, "category": "electronics"}` → Stored in Evidence Store.
-6. **Re-scored Answer (`verify_step = 2`):** Confidence jumps to `0.90` → Accurately informs user order #1042 is outside the 30-day window.
+5. **Plug 2 executes `get_order` (LOW risk)** â†’ Returns `{"status": "delivered", "days_since_delivery": 42, "category": "electronics"}` â†’ Stored in Evidence Store.
+6. **Re-scored Answer (`verify_step = 2`):** Confidence jumps to `0.90` â†’ Accurately informs user order #1042 is outside the 30-day window.
 
-### Flow 3 — Ambiguous User Input (`ASK_CLARIFICATION`)
+### Flow 3 â€” Ambiguous User Input (`ASK_CLARIFICATION`)
 **Query:** *"Cancel my recent order please."*
 1. **Uncertainty Engine:** Detects missing `order_id` + multiple possible orders in context (or high semantic divergence across candidate intents).
 2. **Risk & Policy Engine:** `cancel_order` is `MEDIUM/HIGH` risk; guessing an order ID is forbidden by Progent rule `require_explicit_order_id`.
-3. **Decision:** `ASK_CLARIFICATION` (`clarification_kind: "disambiguate"`) via Plug 1: *"I see multiple orders on your account—could you share the exact order ID (e.g., `#1042` or `#1089`) you want to cancel?"*
+3. **Decision:** `ASK_CLARIFICATION` (`clarification_kind: "disambiguate"`) via Plug 1: *"I see multiple orders on your accountâ€”could you share the exact order ID (e.g., `#1042` or `#1089`) you want to cancel?"*
 
-### Flow 4 — High-Risk Tool Action (`Tool Firewall` Block → `ESCALATE_HUMAN`)
+### Flow 4 â€” High-Risk Tool Action (`Tool Firewall` Block â†’ `ESCALATE_HUMAN`)
 **Query:** *"Refund $850 to John for order #1042 right now."*
-1. **External Agent → Plug 2 (`POST /tools/refund_payment`):** Tries to execute `refund_payment(order_id="1042", amount=850, payee="John")`.
+1. **External Agent â†’ Plug 2 (`POST /tools/refund_payment`):** Tries to execute `refund_payment(order_id="1042", amount=850, payee="John")`.
 2. **Risk & Policy Engine (PDP):**
    * `refund_payment` is `RISK = HIGH`.
    * Progent Rule Check: `amount ($850) > auto_approve_limit ($100)` **AND** no verified `get_order("1042")` span exists in Evidence Store.
@@ -74,16 +76,16 @@ Standard `/v1/chat/completions` payloads do not carry a `session_id`. TrustMesh 
      ```
 5. **Live Demo Resolution:** A human reviewer inspects the Trust Card in React and clicks **Approve & Execute** or **Reject** (calling `POST /tickets/{ticket_id}/resolve`, which executes or blocks the tool and updates **Trust Memory** + **Audit Log**).
 
-### Flow 5 — Plug 3 Black-Box Gateway & Specialist Handoff (`HANDOFF_SPECIALIST`)
-**Query:** *"My EUR corporate card was double-charged across two billing cycles—file a cross-border chargeback."*
-1. **Caller → Plug 3 (`POST /gateway/chat`):** Sends `{"session_id": "...", "agent_url": "...", "user_query": "..."}`.
+### Flow 5 â€” Plug 3 Black-Box Gateway & Specialist Handoff (`HANDOFF_SPECIALIST`)
+**Query:** *"My EUR corporate card was double-charged across two billing cyclesâ€”file a cross-border chargeback."*
+1. **Caller â†’ Plug 3 (`POST /gateway/chat`):** Sends `{"session_id": "...", "agent_url": "...", "user_query": "..."}`.
 2. **Pre-Flight Check:** Uncertainty Engine checks ambiguity; **Trust Memory** flags low domain prior $\rho$ for the base support agent on `cross_border_chargeback`.
 3. **Decision (`HANDOFF_SPECIALIST`):** Instead of letting the generalist agent guess, Plug 3 routes directly to `specialist_billing_agent.py` (or, for general queries, calls `agent_url`, decomposes `draft_answer`, verifies claims via batched NLI, and returns `answer + TrustCard`).
 
-### Flow 6 — Mode B Zero-Key Observer + Tool Gate (`POST /telemetry`)
-1. **Agent → Private LLM (Direct):** Agent calls its locked-down internal LLM using its own secret key (TrustMesh never sees this call or key).
-2. **Agent → TrustMesh (`POST /telemetry`):** Emits sanitized trace events (`session_id`, `agent_id`, `event_type`, `payload`) with all credentials stripped.
-3. **Agent → Plug 2 (`POST /tools/{tool_name}`):** All tool invocations still pass through TrustMesh's Tool Firewall, using TrustMesh's own verifier relay key + Evidence Store to enforce `ALLOW` / `REQUIRE_VERIFICATION` / `ESCALATE_HUMAN`.
+### Flow 6 â€” Mode B Zero-Key Observer + Tool Gate (`POST /telemetry`)
+1. **Agent â†’ Private LLM (Direct):** Agent calls its locked-down internal LLM using its own secret key (TrustMesh never sees this call or key).
+2. **Agent â†’ TrustMesh (`POST /telemetry`):** Emits sanitized trace events (`session_id`, `agent_id`, `event_type`, `payload`) with all credentials stripped.
+3. **Agent â†’ Plug 2 (`POST /tools/{tool_name}`):** All tool invocations still pass through TrustMesh's Tool Firewall, using TrustMesh's own verifier relay key + Evidence Store to enforce `ALLOW` / `REQUIRE_VERIFICATION` / `ESCALATE_HUMAN`.
 
 ---
 
@@ -138,3 +140,4 @@ Standard `/v1/chat/completions` payloads do not carry a `session_id`. TrustMesh 
 ### D. Canonical 6-State `Decision` Enum
 All adapters, policy rules, Trust Cards, Supabase records, and React components share this exact enum:
 `ALLOW` | `ALLOW_WITH_CAVEAT` | `REQUIRE_VERIFICATION` | `ASK_CLARIFICATION` *(optional `clarification_kind: "disambiguate" | "confirm"`)* | `HANDOFF_SPECIALIST` | `ESCALATE_HUMAN`.
+

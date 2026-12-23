@@ -1,4 +1,4 @@
-"""Canonical Pydantic models and shared enums across TrustMesh."""
+"""Shared Pydantic models used by scoring engines (legacy-compatible shapes)."""
 
 from datetime import datetime, timezone
 from enum import Enum
@@ -72,7 +72,7 @@ class TrustCard(BaseModel):
 
 
 class ToolGateRequest(BaseModel):
-    """Request payload sent by external agents to Plug 2 (/tools/{tool_name})."""
+    """Legacy tool-gate request shape retained for engine compatibility."""
 
     session_id: Optional[str] = None
     agent_id: str = "default_agent"
@@ -81,7 +81,7 @@ class ToolGateRequest(BaseModel):
 
 
 class ToolGateResponse(BaseModel):
-    """Structured response returned to the agent from Plug 2 Tool Firewall."""
+    """Legacy tool-gate response shape retained for engine compatibility."""
 
     decision: Decision
     risk_tier: RiskTier
@@ -93,7 +93,7 @@ class ToolGateResponse(BaseModel):
 
 
 class TelemetryEvent(BaseModel):
-    """Mode B Zero-Key Observer event sent to POST /telemetry (secrets stripped)."""
+    """Legacy telemetry event shape (observer mode removed from the active API)."""
 
     session_id: str
     agent_id: str = "default_agent"
@@ -111,7 +111,7 @@ class TicketResolveRequest(BaseModel):
 
 
 class GatewayChatRequest(BaseModel):
-    """Plug 3 Outer Black-Box Gateway request payload."""
+    """Legacy gateway request shape (black-box gateway removed from the active API)."""
 
     session_id: Optional[str] = None
     agent_id: str = "external_blackbox_agent"
